@@ -273,7 +273,7 @@ function loadVoice(id){var v=VOICES.filter(function(x){return x.id==id})[0];if(!
 function stat(){var el=$('vstat');if(!el)return;el.textContent=LOADED?'':'טוען את הקול...'}
 function renderSet(){var o='';VOICES.forEach(function(v){var soon=v.soon||!v.files||!v.files.length;o+='<button class="vopt'+(v.id==VID&&!soon?' on':'')+(soon?' soon':'')+'" data-v="'+v.id+'"'+(soon?' disabled':'')+'><span class="vi">'+v.i+'</span><span class="vn">'+v.n+'</span><span class="vk">'+(soon?'בקרוב':(v.id==VID?'✓':''))+'</span></button>'});$('vlist').innerHTML=o;[].forEach.call($('vlist').querySelectorAll('.vopt:not(.soon)'),function(b){b.onclick=function(){loadVoice(b.dataset.v);renderSet()}});stat()}
 $('gear').onclick=function(){renderSet();$('set').classList.add('on')};
-$('exopen').onclick=function(){if(typeof EX!='undefined'){EX.open();return}var s=document.createElement('script');s.src='explore.js?v=1';s.onload=function(){EX.open()};document.body.appendChild(s)};
+$('exopen').onclick=function(){if(typeof EX!='undefined'){EX.open();return}var s=document.createElement('script');s.src='explore.js?v=2';s.onload=function(){EX.open()};document.body.appendChild(s)};
 $('setx').onclick=function(){$('set').classList.remove('on')};
 (function(){var s=document.createElement('script');s.src='voices.js?t='+Date.now();s.onload=s.onerror=function(){if(!VOICES.length)VOICES=[{id:'woman',n:'אישה',i:'👩',files:['au1.js','au2.js','au3.js','au4.js','au5.js','au6.js','au7.js','au8.js','au9.js','extra.js']}];if(!VOICES.some(function(v){return v.id==VID&&!v.soon&&v.files&&v.files.length}))VID=VOICES.filter(function(v){return !v.soon&&v.files&&v.files.length})[0].id;loadVoice(VID)};document.body.appendChild(s)})();
 home();
