@@ -20,10 +20,10 @@ input.s{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--hair)
 .fav{width:100%;margin-top:10px;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:600;font-family:inherit}
 .view{position:fixed;inset:0;background:var(--page);overflow:auto;display:none;z-index:5;padding:env(safe-area-inset-top,0) 10px 30px}
 .view.on{display:block}
-.top{display:flex;align-items:center;gap:8px;margin:8px 0 10px;position:sticky;top:0;background:var(--page);padding:4px 0}
+.top{display:flex;align-items:center;gap:12px;margin:8px 0 10px;position:sticky;top:0;background:var(--page);padding:4px 0;z-index:2}.back{flex:0 0 auto}
 .back{border:0;background:#f4efec;border-radius:12px;padding:10px 14px;font-size:16px;font-family:inherit;font-weight:600}
 .top h2{margin:0;font-size:19px}
-.row{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--hair);border-radius:14px;padding:11px 12px;margin-bottom:8px;font-family:inherit;color:var(--ink)}
+.row{display:flex;align-items:stretch;background:#fff;border:1px solid var(--hair);border-radius:14px;margin-bottom:8px;overflow:hidden}.rm{flex:1;text-align:right;background:none;border:0;padding:11px 12px;font-family:inherit;color:var(--ink)}.sp{width:60px;border:0;border-right:1px solid var(--hair);background:#eef8f2;font-size:24px}
 .row .h{font-size:13.5px;color:var(--ink2)}
 .row .e{font-size:17px;font-weight:600;margin:3px 0;direction:ltr;text-align:left}
 .row .p{font-size:13px;color:var(--teal)}
@@ -218,10 +218,14 @@ function home(){var h='';C.forEach(function(c,k){h+='<button class="tile" style=
  [].forEach.call($('grid').children,function(b){b.onclick=function(){openCat(+b.dataset.k)}})}
 function fill(t,x,d){return t.replace(/\{x\}/g,x||d||'___')}
 function showList(title,items){$('vt').textContent=title;var h='';
- items.forEach(function(it,i){var p=it.p;h+='<button class="row" data-i="'+i+'"><div class="h">'+esc(fill(p[0],'','___'))+'</div><div class="e">'+esc(fill(p[1],'','___'))+'</div><div class="p">'+esc(fill(p[2],'','___'))+'</div></button>'});
+ items.forEach(function(it,i){var p=it.p;h+='<div class="row"><button class="rm" data-i="'+i+'"><div class="h">'+esc(fill(p[0],'','___'))+'</div><div class="e">'+esc(fill(p[1],'','___'))+'</div><div class="p">'+esc(fill(p[2],'','___'))+'</div></button><button class="sp" data-i="'+i+'" aria-label="השמע">🔊</button></div>'});
  if(!items.length)h='<p>אין עדיין משפטים.</p>';
  $('list').innerHTML=h;curList=items;$('view').classList.add('on');$('view').scrollTop=0;
- [].forEach.call($('list').children,function(b){b.onclick=function(){openBig(curList[+b.dataset.i])}})}
+ [].forEach.call($('list').querySelectorAll('.rm'),function(b){b.onclick=function(){openBig(curList[+b.dataset.i])}});
+ [].forEach.call($('list').querySelectorAll('.sp'),function(b){b.onclick=function(){say(fill(curList[+b.dataset.i].p[1],'','')) }})}
+var VO=null;function pick(){var v=speechSynthesis.getVoices();VO=v.filter(function(x){return /^en[-_]US/i.test(x.lang)&&/samantha|ava|allison|nicky|siri|google/i.test(x.name)})[0]||v.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||null}
+try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
+function say(s){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s.replace(/___/g,''));u.lang='en-US';if(VO)u.voice=VO;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 function openCat(k){var c=C[k];showList(c.i+' '+c.n,c.p.map(function(p){return{p:p}}))}
 $('back').onclick=function(){$('view').classList.remove('on')};
 $('favb').onclick=function(){showList('⭐ שמורים',FV.map(function(p){return{p:p}}))};
@@ -232,7 +236,7 @@ function openBig(it){cur=it.p;var p=cur,ph=p[3];var inp=$('bin');
  if(ph){inp.style.display='block';inp.value='';inp.placeholder=ph.l+' למשל: '+ph.d;inp.oninput=draw}else{inp.style.display='none'}
  draw();$('bst').textContent=FV.some(function(f){return f[1]==p[1]})?'⭐ נשמר':'⭐ שמור';$('big').classList.add('on')}
 $('bx').onclick=function(){speechSynthesis&&speechSynthesis.cancel();$('big').classList.remove('on')};
-$('bsp').onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance($('ben').textContent);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+$('bsp').onclick=function(){say($('ben').textContent)};
 $('bst').onclick=function(){var i=-1;FV.forEach(function(f,k){if(f[1]==cur[1])i=k});if(i<0){FV.push(cur);$('bst').textContent='⭐ נשמר'}else{FV.splice(i,1);$('bst').textContent='⭐ שמור'}localStorage.setItem(FK,JSON.stringify(FV))};
 home();
 </script></body></html>
