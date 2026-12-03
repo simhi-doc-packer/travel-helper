@@ -37,13 +37,14 @@ input.s{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--hair)
 .acts{display:flex;gap:8px}
 .acts button{flex:1;border:0;border-radius:14px;padding:15px 6px;font-size:16px;font-weight:600;font-family:inherit;background:var(--teal);color:#fff}
 .acts button.alt{background:#eef8f2;color:#1f5d44;border:1px solid #cfe5d8}
-</style></head><body>
+.tr-add{display:block;width:100%;margin-top:6px;padding:14px;border:1.5px dashed var(--teal);border-radius:14px;background:#eef8f2;color:#1f5d44;font-size:16px;font-weight:600;font-family:inherit}</style></head><body>
 <div class="app"><h1>עוזר טיולים</h1><p class="sub">בחרו מצב, ולחצו על משפט כדי להראות או להשמיע</p>
 <input class="s" id="q" placeholder="חיפוש משפט (בעברית)">
 <div class="grid" id="grid"></div>
 <button class="fav" id="favb">⭐ המשפטים ששמרתי</button></div>
 <div class="view" id="view"><div class="top"><button class="back" id="back">חזרה</button><h2 id="vt"></h2></div><div id="list"></div></div>
-<div class="big" id="big"><button class="x" id="bx">סגירה</button><div class="en" id="ben"></div><div class="he" id="bhe"></div><div class="ph" id="bph"></div><input id="bin" style="display:none"><div class="acts"><button id="bsp">🔊 השמע</button><button class="alt" id="bst">⭐ שמור</button></div></div>
+<div class="big" id="big"><button class="x" id="bx">סגירה</button><div class="en" id="ben"></div><div class="he" id="bhe"></div><div class="ph" id="bph"></div><input id="bin" style="display:none"><button id="bdel" style="display:none;margin-bottom:8px;border:0;background:#fbd9d9;border-radius:12px;padding:10px;font-size:15px;font-family:inherit">🗑️ מחיקת המשפט</button><div class="acts"><button id="bsp">🔊 השמע</button><button class="alt" id="bst">⭐ שמור</button></div></div>
+<div class="big" id="tr"><button class="x" id="trx">סגירה</button><div style="flex:1;overflow:auto;padding-top:14px"><div class="he" id="trhe" style="font-size:20px;color:var(--ink)"></div><textarea id="tren" rows="4" style="width:100%;font-size:20px;direction:ltr;text-align:left;border:1px solid var(--hair);border-radius:12px;padding:10px;font-family:inherit;margin:10px 0"></textarea><div class="ph" id="trmsg" style="color:var(--ink2)"></div><label style="display:block;font-size:14px;margin:8px 0 4px">לשמור בקובייה:</label><select id="trcat" style="width:100%;font-size:17px;padding:10px;border-radius:12px;border:1px solid var(--hair);background:#fff;font-family:inherit"></select><p style="font-size:12.5px;color:var(--ink2)">המשפט שכתבת נשלח לשירות תרגום חיצוני (MyMemory). משפטים מתורגמים נשמרים רק בטלפון, ובלי הקלטה: ההשמעה בקול הטלפון.</p></div><div class="acts"><button class="alt" id="trre">תרגם שוב</button><button class="alt" id="trsp">🔊 השמע</button><button id="trsv">שמור</button></div></div>
 <script>var AB={};</script>
 <script>
 var C=[
@@ -214,12 +215,12 @@ var C=[
 var FK='tr1fav';var FV=JSON.parse(localStorage.getItem(FK)||'[]');
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-var cur=null,curList=[];
+var cur=null,curList=[],curIt=null;var CUS=JSON.parse(localStorage.getItem('tr1cus')||'[]');function saveC(){localStorage.setItem('tr1cus',JSON.stringify(CUS))}
 function home(){var h='';C.forEach(function(c,k){h+='<button class="tile" style="background:'+c.c+'" data-k="'+k+'"><span class="ic">'+c.i+'</span>'+c.n+'</button>'});$('grid').innerHTML=h;
  [].forEach.call($('grid').children,function(b){b.onclick=function(){openCat(+b.dataset.k)}})}
 function fill(t,x,d){return t.replace(/\{x\}/g,x||d||'___')}
 function showList(title,items){$('vt').textContent=title;var h='';
- items.forEach(function(it,i){var p=it.p;h+='<div class="row"><button class="rm" data-i="'+i+'"><div class="h">'+esc(fill(p[0],'',dd(p)))+'</div><div class="e">'+esc(fill(p[1],'',dd(p)))+'</div><div class="p">'+esc(fill(p[2],'',dd(p)))+'</div></button><button class="sp" data-i="'+i+'" aria-label="השמע">🔊</button></div>'});
+ items.forEach(function(it,i){var p=it.p;h+='<div class="row"><button class="rm" data-i="'+i+'"><div class="h">'+esc(fill(p[0],'',dd(p)))+'</div><div class="e">'+esc(fill(p[1],'',dd(p)))+'</div>'+(p[2]?'<div class="p">'+esc(fill(p[2],'',dd(p)))+'</div>':'')+'</button><button class="sp" data-i="'+i+'" aria-label="השמע">🔊</button></div>'});
  if(!items.length)h='<p>אין עדיין משפטים.</p>';
  $('list').innerHTML=h;curList=items;$('view').classList.add('on');$('view').scrollTop=0;
  [].forEach.call($('list').querySelectorAll('.rm'),function(b){b.onclick=function(){openBig(curList[+b.dataset.i])}});
@@ -230,15 +231,24 @@ function play(p){var id=AUD[p[1].replace('{x}',dd(p))];if(!id||!AB[id]){say(p[1]
 var VO=null;function pick(){var v=speechSynthesis.getVoices();VO=v.filter(function(x){return /^en[-_]US/i.test(x.lang)&&/samantha|ava|allison|nicky|siri|google/i.test(x.name)})[0]||v.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||null}
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 function say(s){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s.replace(/___/g,''));u.lang='en-US';if(VO)u.voice=VO;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
-function openCat(k){var c=C[k];showList(c.i+' '+c.n,c.p.map(function(p){return{p:p}}))}
+function openCat(k){var c=C[k];showList(c.i+' '+c.n,c.p.map(function(p){return{p:p}}).concat(CUS.filter(function(x){return x.c==c.id}).map(function(x){return{p:x.p,cus:1}})))}
 $('back').onclick=function(){$('view').classList.remove('on')};
 $('favb').onclick=function(){showList('⭐ שמורים',FV.map(function(p){return{p:p}}))};
 $('q').oninput=function(){var s=this.value.trim();if(!s){$('view').classList.remove('on');return}
- var r=[];C.forEach(function(c){c.p.forEach(function(p){if(p[0].indexOf(s)>-1||p[1].toLowerCase().indexOf(s.toLowerCase())>-1)r.push({p:p})})});showList('תוצאות',r)};
-var ph0=null;function openBig(it){cur=it.p;ph0=it.p[3];var p=cur,ph=p[3];var inp=$('bin');
+ var r=[];C.forEach(function(c){c.p.forEach(function(p){if(p[0].indexOf(s)>-1||p[1].toLowerCase().indexOf(s.toLowerCase())>-1)r.push({p:p})})});CUS.forEach(function(x){if(x.p[0].indexOf(s)>-1||x.p[1].toLowerCase().indexOf(s.toLowerCase())>-1)r.push({p:x.p,cus:1})});showList('תוצאות',r);
+ var b=document.createElement('button');b.className='tr-add';b.textContent='🌐 לא מצאתי? תרגם לאנגלית: '+s;b.onclick=function(){openTr(s)};$('list').appendChild(b)};
+var TRH='';function openTr(s){TRH=s;$('trhe').textContent=s;$('tren').value='';$('trmsg').textContent='מתרגם...';$('tr').classList.add('on');doTr()}
+function doTr(){var s=TRH;$('trmsg').textContent='מתרגם...';fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(s)+'&langpair=he|en').then(function(r){return r.json()}).then(function(d){var x=document.createElement('textarea');x.innerHTML=d.responseData.translatedText||'';$('tren').value=x.value;$('trmsg').textContent=x.value?'התרגום אוטומטי ולפעמים לא מדויק. אפשר לתקן אותו בתיבה לפני השמירה.':'לא התקבל תרגום. אפשר לכתוב אנגלית בעצמך.'}).catch(function(){$('trmsg').textContent='התרגום לא זמין כרגע (אין אינטרנט?). אפשר לכתוב אנגלית בעצמך.'})}
+$('trx').onclick=function(){$('tr').classList.remove('on')};
+$('trre').onclick=doTr;
+$('trsp').onclick=function(){say($('tren').value)};
+$('trsv').onclick=function(){var en=$('tren').value.trim();if(!en){$('trmsg').textContent='אין טקסט באנגלית לשמירה.';return}CUS.push({c:$('trcat').value,p:[TRH,en,'']});saveC();$('tr').classList.remove('on');$('q').value='';var k=0;C.forEach(function(c,i){if(c.id==$('trcat').value)k=i});openCat(k)};
+(function(){var o='';C.forEach(function(c){o+='<option value="'+c.id+'">'+c.i+' '+c.n+'</option>'});$('trcat').innerHTML=o})();
+var ph0=null;function openBig(it){curIt=it;cur=it.p;ph0=it.p[3];$('bdel').style.display=it.cus?'block':'none';var p=cur,ph=p[3];var inp=$('bin');
  function draw(){var v=ph?inp.value.trim():'';$('ben').textContent=fill(p[1],v,ph&&ph.d);$('bhe').textContent=fill(p[0],'',ph?ph.d:'');$('bph').textContent=fill(p[2],'','')}
  if(ph){inp.style.display='block';inp.value='';inp.placeholder=ph.l+' למשל: '+ph.d;inp.oninput=draw}else{inp.style.display='none'}
  draw();$('bst').textContent=FV.some(function(f){return f[1]==p[1]})?'⭐ נשמר':'⭐ שמור';$('big').classList.add('on')}
+$('bdel').onclick=function(){CUS=CUS.filter(function(x){return !(x.p[0]==cur[0]&&x.p[1]==cur[1])});saveC();$('big').classList.remove('on');$('view').classList.remove('on')};
 $('bx').onclick=function(){speechSynthesis&&speechSynthesis.cancel();$('big').classList.remove('on')};
 $('bsp').onclick=function(){if(ph0&&$('bin').value.trim()){say($('ben').textContent)}else{play(cur)}};
 $('bst').onclick=function(){var i=-1;FV.forEach(function(f,k){if(f[1]==cur[1])i=k});if(i<0){FV.push(cur);$('bst').textContent='⭐ נשמר'}else{FV.splice(i,1);$('bst').textContent='⭐ שמור'}localStorage.setItem(FK,JSON.stringify(FV))};
