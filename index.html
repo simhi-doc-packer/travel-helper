@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>עוזר טיולים</title>
+<meta name="theme-color" content="#3f8f6f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="עוזר טיולים">
+<style>
+:root{--page:#fffdfb;--ink:#2e2a2b;--ink2:#5d5759;--teal:#3f8f6f;--hair:#e6dfdc}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,system-ui,'Segoe UI',Arial,sans-serif;background:var(--page);color:var(--ink);-webkit-text-size-adjust:100%}
+.app{padding:env(safe-area-inset-top,0) 10px 20px}
+h1{font-size:20px;font-weight:700;text-align:center;margin:10px 0 2px}
+.sub{text-align:center;color:var(--ink2);font-size:13px;margin:0 0 10px}
+input.s{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--hair);border-radius:12px;font-family:inherit;margin-bottom:10px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:14px 10px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:inherit;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+.tile .ic{font-size:30px;line-height:34px}
+.fav{width:100%;margin-top:10px;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:600;font-family:inherit}
+.view{position:fixed;inset:0;background:var(--page);overflow:auto;display:none;z-index:5;padding:env(safe-area-inset-top,0) 10px 30px}
+.view.on{display:block}
+.top{display:flex;align-items:center;gap:8px;margin:8px 0 10px;position:sticky;top:0;background:var(--page);padding:4px 0}
+.back{border:0;background:#f4efec;border-radius:12px;padding:10px 14px;font-size:16px;font-family:inherit;font-weight:600}
+.top h2{margin:0;font-size:19px}
+.row{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--hair);border-radius:14px;padding:11px 12px;margin-bottom:8px;font-family:inherit;color:var(--ink)}
+.row .h{font-size:13.5px;color:var(--ink2)}
+.row .e{font-size:17px;font-weight:600;margin:3px 0;direction:ltr;text-align:left}
+.row .p{font-size:13px;color:var(--teal)}
+.big{position:fixed;inset:0;background:#fff;z-index:9;display:none;flex-direction:column;padding:env(safe-area-inset-top,0) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.big.on{display:flex}
+.big .x{align-self:flex-start;border:0;background:#f4efec;border-radius:12px;padding:10px 14px;font-size:16px;font-family:inherit;font-weight:600;margin-top:8px}
+.big .en{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;direction:ltr;font-size:36px;line-height:1.2;font-weight:700;padding:10px}
+.big .he{text-align:center;color:var(--ink2);font-size:16px;margin-bottom:6px}
+.big .ph{text-align:center;color:var(--teal);font-size:15px;margin-bottom:10px}
+.big input{width:100%;font-size:18px;padding:11px;border:1px solid var(--hair);border-radius:12px;margin-bottom:10px;direction:ltr;text-align:left;font-family:inherit}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;border:0;border-radius:14px;padding:15px 6px;font-size:16px;font-weight:600;font-family:inherit;background:var(--teal);color:#fff}
+.acts button.alt{background:#eef8f2;color:#1f5d44;border:1px solid #cfe5d8}
+</style></head><body>
+<div class="app"><h1>עוזר טיולים</h1><p class="sub">בחרו מצב, ולחצו על משפט כדי להראות או להשמיע</p>
+<input class="s" id="q" placeholder="חיפוש משפט (בעברית)">
+<div class="grid" id="grid"></div>
+<button class="fav" id="favb">⭐ המשפטים ששמרתי</button></div>
+<div class="view" id="view"><div class="top"><button class="back" id="back">חזרה</button><h2 id="vt"></h2></div><div id="list"></div></div>
+<div class="big" id="big"><button class="x" id="bx">סגירה</button><div class="en" id="ben"></div><div class="he" id="bhe"></div><div class="ph" id="bph"></div><input id="bin" style="display:none"><div class="acts"><button id="bsp">🔊 השמע</button><button class="alt" id="bst">⭐ שמור</button></div></div>
+<script>
+var C=[
+{id:'rest',i:'🍽️',n:'מסעדות',c:'#fbe3d3',p:[
+['אפשר תפריט, בבקשה?','Can I have the menu, please?','קן איי האב דה מניו, פליז'],
+['יש לכם תפריט באנגלית או עם תמונות?','Do you have a menu with pictures?','דו יו האב א מניו ויד פיקצ\'רז'],
+['שולחן לשניים, בבקשה','A table for two, please.','א טייבל פור טו, פליז'],
+['שולחן לארבעה, בבקשה','A table for four, please.','א טייבל פור פור, פליז'],
+['מה אתם ממליצים?','What do you recommend?','וואט דו יו רקומנד'],
+['כמה זה עולה?','How much is this?','האו מאץ\' איז דיס'],
+['תביא לי כמה מזה, בבקשה','Can I have a few of these, please?','קן איי האב א פיוּ אוו דיז, פליז'],
+['אפשר עוד מזה, בבקשה?','Can I have some more of this, please?','קן איי האב סאם מור אוו דיס, פליז'],
+['איפה שירותי גברים?','Where is the men\'s restroom?','וור איז דה מֶנְז רסטרום'],
+['איפה שירותי נשים?','Where is the women\'s restroom?','וור איז דה ווּמֶנְז רסטרום'],
+['אפשר כיסא ילדים, בבקשה?','Can I have a high chair, please?','קן איי האב א היי צ\'ייר, פליז'],
+['אפשר מים, בבקשה?','Can I have some water, please?','קן איי האב סאם וואטר, פליז'],
+['אני אלרגי ל{x}','I am allergic to {x}.','איי אם אלרג\'יק טו {x}',{l:'למה אתה אלרגי? (באנגלית)',d:'peanuts'}],
+['יש לכם מנות צמחוניות?','Do you have vegetarian dishes?','דו יו האב וג\'טריין דישז'],
+['האם זה כשר?','Is this kosher?','איז דיס קושר'],
+['בלי בשר חזיר, בבקשה','No pork, please.','נו פורק, פליז'],
+['זה לא מה שהזמנתי','This is not what I ordered.','דיס איז נוט וואט איי אורדרד'],
+['האוכל קר, אפשר לחמם?','The food is cold. Can you heat it up?','דה פוד איז קולד. קן יו היט איט אפ'],
+['אפשר לארוז לקחת?','Can I get this to go?','קן איי גט דיס טו גו'],
+['האם השירות כלול בחשבון?','Is the service charge included?','איז דה סרוויס צ\'ארג\' אינקלודד'],
+['אפשר חשבון, בבקשה?','Can I have the check, please?','קן איי האב דה צ\'ק, פליז'],
+['אפשר לשלם בכרטיס אשראי?','Can I pay by card?','קן איי פיי באי קארד'],
+['האוכל היה טעים מאוד, תודה','The food was delicious, thank you.','דה פוד ווז דליש\'ס, תנק יו']]},
+{id:'hotel',i:'🏨',n:'מלונאות',c:'#dbe9f7',p:[
+['יש לי הזמנה על שם שמחי','I have a reservation under the name Simhi.','איי האב א ריזרבייישן אנדר דה נים סימחי'],
+['אפשר לעשות צ\'ק אין?','Can I check in, please?','קן איי צ\'ק אין, פליז'],
+['באיזו שעה צ\'ק אאוט?','What time is check-out?','וואט טיים איז צ\'ק אאוט'],
+['אפשר להשאיר מזוודות אצלכם?','Can I leave my luggage here?','קן איי ליב מיי לאגי\'ז היר'],
+['מה הסיסמה של ה-Wi-Fi?','What is the Wi-Fi password?','וואט איז דה וואי פאי פאסוורד'],
+['באיזו שעה ארוחת הבוקר?','What time is breakfast?','וואט טיים איז ברקפסט'],
+['אפשר מגבות נוספות?','Can I have extra towels, please?','קן איי האב אקסטרה טאוולז, פליז'],
+['המזגן בחדר לא עובד','The air conditioning in my room is not working.','דה אייר קונדישנינג אין מיי רום איז נוט וורקינג'],
+['אין מים חמים בחדר','There is no hot water in my room.','דר איז נו הוט וואטר אין מיי רום'],
+['אפשר חדר שקט יותר?','Could I have a quieter room?','קוד איי האב א קוויאטר רום'],
+['אפשר להזמין לי מונית?','Can you call me a taxi, please?','קן יו קול מי א טקסי, פליז'],
+['איבדתי את מפתח החדר','I lost my room key.','איי לוסט מיי רום קי'],
+['אפשר חשבונית?','Can I have an invoice, please?','קן איי האב אן אינווייס, פליז'],
+['איפה המעלית?','Where is the elevator?','וור איז די אלווייטר'],
+['אפשר לקבל שיחת השכמה בשעה {x}?','Can I have a wake-up call at {x}?','קן איי האב א ווייק אפ קול אט {x}',{l:'באיזו שעה?',d:'7 a.m.'}]]},
+{id:'shop',i:'🛍️',n:'שופינג',c:'#f3e2f4',p:[
+['אני רק מסתכל, תודה','I am just looking, thank you.','איי אם ג\'סט לוקינג, תנק יו'],
+['כמה זה עולה?','How much is this?','האו מאץ\' איז דיס'],
+['יש לכם את זה במידה גדולה יותר?','Do you have this in a bigger size?','דו יו האב דיס אין א ביגר סייז'],
+['יש לכם את זה במידה קטנה יותר?','Do you have this in a smaller size?','דו יו האב דיס אין א סמולר סייז'],
+['אפשר למדוד?','Can I try this on?','קן איי טריי דיס און'],
+['איפה חדר ההלבשה?','Where is the fitting room?','וור איז דה פיטינג רום'],
+['יש את זה בצבע אחר?','Do you have this in another color?','דו יו האב דיס אין אנאדר קאלר'],
+['יש הנחה?','Is there a discount?','איז דר א דיסקאונט'],
+['זה יקר לי מדי','This is too expensive for me.','דיס איז טו אקספנסיב פור מי'],
+['אפשר לשלם בכרטיס אשראי?','Can I pay by card?','קן איי פיי באי קארד'],
+['אפשר החזר מס לתיירים?','Do you offer tax-free shopping for tourists?','דו יו אופר טקס פרי שופינג פור טוּריסטס'],
+['אפשר להחליף או להחזיר?','Can I exchange or return this?','קן איי איקסצ\'יינג\' אור ריטרן דיס'],
+['אפשר לארוז לי למתנה?','Can you gift wrap this, please?','קן יו גיפט ראפ דיס, פליז'],
+['אפשר קבלה?','Can I have the receipt, please?','קן איי האב דה רסיט, פליז'],
+['אפשר שקית?','Can I have a bag, please?','קן איי האב א באג, פליז'],
+['אקח את זה','I will take it.','איי וויל טייק איט']]},
+{id:'attr',i:'🎟️',n:'אטרקציות',c:'#fdf0c9',p:[
+['איפה קונים כרטיסים?','Where can I buy tickets?','וור קן איי באי טיקטס'],
+['שני מבוגרים וילד אחד, בבקשה','Two adults and one child, please.','טו אדאלטס אנד וואן צ\'יילד, פליז'],
+['כמה עולה הכניסה?','How much is the entrance fee?','האו מאץ\' איז די אנטרנס פי'],
+['יש הנחה לילדים?','Is there a discount for children?','איז דר א דיסקאונט פור צ\'ילדרן'],
+['הזמנתי כרטיסים באינטרנט','I booked tickets online. Here is my confirmation.','איי בוקט טיקטס אונליין. היר איז מיי קונפירמיישן'],
+['באיזו שעה אתם פתוחים?','What time do you open?','וואט טיים דו יו אוֹפֶּן'],
+['באיזו שעה אתם נסגרים?','What time do you close?','וואט טיים דו יו קלואוז'],
+['יש סיור מודרך באנגלית?','Is there a guided tour in English?','איז דר א גיידד טור אין אינגליש'],
+['כמה זמן נמשך הסיור?','How long does the tour take?','האו לונג דז דה טור טייק'],
+['אפשר לצלם כאן?','Can I take photos here?','קן איי טייק פוטוז היר'],
+['אפשר לצלם אותנו, בבקשה?','Could you take a picture of us, please?','קוד יו טייק א פיקצ\'ר אוו אס, פליז'],
+['יש מפה?','Do you have a map?','דו יו האב א מאפ'],
+['האם המקום נגיש לעגלה?','Is it stroller accessible?','איז איט סטרולר אקסס\'בל'],
+['איפה היציאה?','Where is the exit?','וור איז די אקזיט'],
+['איפה שירותי גברים?','Where is the men\'s restroom?','וור איז דה מֶנְז רסטרום'],
+['איפה שירותי נשים?','Where is the women\'s restroom?','וור איז דה ווּמֶנְז רסטרום']]},
+{id:'food',i:'🛒',n:'אוכל וסופרמרקט',c:'#dff2dd',p:[
+['איפה הסופרמרקט הקרוב?','Where is the nearest supermarket?','וור איז דה נירסט סופרמרקט'],
+['איפה אפשר למצוא {x}?','Where can I find {x}?','וור קן איי פיינד {x}',{l:'מה מחפשים? (באנגלית)',d:'milk'}],
+['כמה זה לקילו?','How much is it per kilo?','האו מאץ\' איז איט פר קילו'],
+['אפשר לשקול את זה?','Can you weigh this for me, please?','קן יו ווי דיס פור מי, פליז'],
+['אפשר לחמם את זה?','Can you heat this up, please?','קן יו היט דיס אפ, פליז'],
+['האם זה מכיל אגוזים?','Does this contain nuts?','דאז דיס קונטיין נאטס'],
+['עד מתי זה בתוקף?','What is the expiry date?','וואט איז די אקספיירי דייט'],
+['איך עובדת קופה עצמית?','How does the self-checkout work?','האו דאז דה סלף צ\'קאאוט וורק'],
+['אפשר שקית?','Can I have a bag, please?','קן איי האב א באג, פליז'],
+['אפשר לשלם בכרטיס?','Can I pay by card?','קן איי פיי באי קארד'],
+['אפשר קבלה?','Can I have the receipt, please?','קן איי האב דה רסיט, פליז'],
+['איפה בית מרקחת?','Where is the pharmacy?','וור איז דה פארמסי'],
+['אפשר קפה עם חלב, בבקשה?','Can I have a coffee with milk, please?','קן איי האב א קופי ויד מילק, פליז'],
+['אפשר מים?','Can I have water, please?','קן איי האב וואטר, פליז']]},
+{id:'trans',i:'🚇',n:'תחבורה ציבורית',c:'#d9f0f2',p:[
+['איך מגיעים ל{x}?','How do I get to {x}?','האו דו איי גט טו {x}',{l:'לאן? (באנגלית)',d:'the city center'}],
+['איפה תחנת המטרו או הרכבת הקרובה?','Where is the nearest metro or train station?','וור איז דה נירסט מטרו אור טריין סטיישן'],
+['איפה קונים כרטיס?','Where can I buy a ticket?','וור קן איי באי א טיקט'],
+['כרטיס אחד לנסיעה, בבקשה','One single ticket, please.','וואן סינגל טיקט, פליז'],
+['כרטיס יומי, בבקשה','A day pass, please.','א דיי פאס, פליז'],
+['איזה קו מגיע ל{x}?','Which line goes to {x}?','וויץ\' ליין גואוז טו {x}',{l:'לאן? (באנגלית)',d:'the airport'}],
+['מאיזה רציף יוצאת הרכבת?','Which platform does the train leave from?','וויץ\' פלטפורם דז דה טריין ליב פרום'],
+['מתי הרכבת או האוטובוס הבא?','When is the next train or bus?','וון איז דה נקסט טריין אור באס'],
+['האם האוטובוס הזה עוצר ב{x}?','Does this bus stop at {x}?','דז דיס באס סטופ אט {x}',{l:'איפה? (באנגלית)',d:'the museum'}],
+['אפשר להגיד לי איפה לרדת?','Could you tell me where to get off?','קוד יו טל מי וור טו גט אוף'],
+['מכונת הכרטיסים לא עובדת','The ticket machine is not working.','דה טיקט משין איז נוט וורקינג'],
+['אפשר לקבל החזר על כרטיס?','Can I get a refund for this ticket?','קן איי גט א ריפאנד פור דיס טיקט'],
+['בבקשה תיקח אותי לכתובת הזאת','Please take me to this address.','פליז טייק מי טו דיס אדרס'],
+['בבקשה להפעיל מונה','Could you use the meter, please?','קוד יו יוז דה מיטר, פליז'],
+['כמה זה יעלה בערך?','How much will it cost, approximately?','האו מאץ\' וויל איט קוסט, אפרוקסימטלי'],
+['תעצור כאן, בבקשה','Stop here, please.','סטופ היר, פליז'],
+['איפה תחנת מוניות?','Where is the taxi stand?','וור איז דה טקסי סטאנד']]},
+{id:'air',i:'✈️',n:'שדה תעופה',c:'#e4e4f7',p:[
+['איפה הצ\'ק אין של {x}?','Where is the check-in desk for {x}?','וור איז דה צ\'ק אין דסק פור {x}',{l:'איזו חברת תעופה?',d:'El Al'}],
+['איפה שער {x}?','Where is gate {x}?','וור איז גייט {x}',{l:'מספר שער',d:'12'}],
+['איפה איסוף המזוודות?','Where is baggage claim?','וור איז באגג\' קליים'],
+['המזוודה שלי לא הגיעה','My suitcase did not arrive.','מיי סוטקייס דיד נוט אראיב'],
+['אפשר מושב ליד החלון?','Can I have a window seat, please?','קן איי האב א וינדו סיט, פליז'],
+['אפשר מושב במעבר?','Can I have an aisle seat, please?','קן איי האב אן איייל סיט, פליז'],
+['האם הטיסה שלי מתעכבת?','Is my flight delayed?','איז מיי פלייט דילייד'],
+['יש לי טיסת המשך','I have a connecting flight.','איי האב א קנקטינג פלייט'],
+['אני כאן בחופשה לשבוע','I am here on vacation for one week.','איי אם היר און ווקיישן פור וואן ויק'],
+['אין לי מה להצהיר','I have nothing to declare.','איי האב נתינג טו דיקלר'],
+['איפה הרכבת או האוטובוס למרכז העיר?','Where can I take a train or bus to the city center?','וור קן איי טייק א טריין אור באס טו דה סיטי סנטר'],
+['איפה אפשר להחליף כסף?','Where can I exchange money?','וור קן איי איקסצ\'יינג\' מאני']]},
+{id:'gen',i:'💬',n:'כללי ועזרה',c:'#eee9e5',p:[
+['תודה רבה','Thank you very much.','תנק יו ורי מאץ\''],
+['סליחה (כדי לקבל תשומת לב)','Excuse me.','אקסקיוז מי'],
+['אני לא מדבר טוב אנגלית','I do not speak English very well.','איי דו נוט ספיק אינגליש ורי וול'],
+['אפשר לדבר לאט יותר?','Can you speak more slowly, please?','קן יו ספיק מור סלואולי, פליז'],
+['אפשר לחזור על זה?','Can you repeat that, please?','קן יו ריפיט דאט, פליז'],
+['אפשר לכתוב לי את זה?','Can you write that down for me, please?','קן יו רייט דאט דאון פור מי, פליז'],
+['אני לא מבין','I do not understand.','איי דו נוט אנדרסטנד'],
+['יש מישהו שמדבר עברית?','Does anyone here speak Hebrew?','דז אניוואן היר ספיק היברו'],
+['איפה שירותי גברים?','Where is the men\'s restroom?','וור איז דה מֶנְז רסטרום'],
+['איפה שירותי נשים?','Where is the women\'s restroom?','וור איז דה ווּמֶנְז רסטרום'],
+['אפשר להראות לך כתובת ולשאול איך מגיעים?','Can you show me how to get to this address?','קן יו שואו מי האו טו גט טו דיס אדרס'],
+['איפה אני נמצא על המפה?','Where am I on this map?','וור אם איי און דיס מאפ'],
+['יש כאן Wi-Fi חינם?','Is there free Wi-Fi here?','איז דר פרי וואי פאי היר'],
+['אפשר לטעון כאן את הטלפון?','Can I charge my phone here?','קן איי צ\'ארג\' מיי פון היר'],
+['אני צריך עזרה, בבקשה','I need help, please.','איי ניד הלפ, פליז'],
+['אפשר לשלם במזומן?','Can I pay in cash?','קן איי פיי אין קאש']]},
+{id:'med',i:'🚑',n:'בריאות וחירום',c:'#fbd9d9',p:[
+['אני צריך רופא','I need a doctor.','איי ניד א דוקטר'],
+['תקראו לאמבולנס, בבקשה','Please call an ambulance.','פליז קול אן אמבּיולנס'],
+['תקראו למשטרה, בבקשה','Please call the police.','פליז קול דה פוליס'],
+['איפה בית החולים הקרוב?','Where is the nearest hospital?','וור איז דה נירסט הוספיטל'],
+['איפה בית מרקחת?','Where is the pharmacy?','וור איז דה פארמסי'],
+['יש לי כאב ראש','I have a headache.','איי האב א הדייק'],
+['יש לי כאב בטן','I have a stomachache.','איי האב א סטומקייק'],
+['אני אלרגי ל{x}','I am allergic to {x}.','איי אם אלרג\'יק טו {x}',{l:'למה אתה אלרגי? (באנגלית)',d:'penicillin'}],
+['יש לי ביטוח נסיעות','I have travel insurance.','איי האב טראבל אינשורנס'],
+['איבדתי את הדרכון','I lost my passport.','איי לוסט מיי פספורט'],
+['נגנב לי הארנק','My wallet was stolen.','מיי וולט ווז סטולן'],
+['נגנב לי הטלפון','My phone was stolen.','מיי פון ווז סטולן'],
+['איפה השגרירות או הקונסוליה של ישראל?','Where is the Israeli embassy or consulate?','וור איז די איזרילי אמבסי אור קונסולט'],
+['הילד שלי הלך לאיבוד','My child is lost. Please help.','מיי צ\'יילד איז לוסט. פליז הלפ']]},
+{id:'num',i:'🔢',n:'מספרים ומחירים',c:'#e9eef2',p:[
+['אפשר שתכתוב לי את המחיר?','Can you write down the price for me, please?','קן יו רייט דאון דה פרייס פור מי, פליז'],
+['המחיר הוא... (אחד, שניים, שלושה)','one, two, three, four, five','וואן, טו, ת\'רי, פור, פייב'],
+['שש, שבע, שמונה, תשע, עשר','six, seven, eight, nine, ten','סיקס, סבן, אייט, נַיין, טן'],
+['אחד עשר עד תשעה עשר (11-19)','eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen','אילבן, טוולב, ת\'רטין, פורטין, פיפטין, סיקסטין, סבנטין, אייטין, נַיינטין'],
+['20, 30, 40, 50 (שימו לב: ללא "טין" בסוף)','twenty, thirty, forty, fifty','טוונטי, ת\'רטי, פורטי, פיפטי'],
+['60, 70, 80, 90','sixty, seventy, eighty, ninety','סיקסטי, סבנטי, אייטי, נַיינטי'],
+['מאה, אלף','one hundred, one thousand','וואן האנדרד, וואן טהאוזנד'],
+['חצי / רבע','half, a quarter','האף, א קוורטר'],
+['זה בדולרים או ביורו?','Is this in dollars or euros?','איז דיס אין דולרז אור יורוז'],
+['אפשר לשלם בשקלים?','Can I pay in shekels?','קן איי פיי אין שקלז']]}
+];
+var FK='tr1fav';var FV=JSON.parse(localStorage.getItem(FK)||'[]');
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+var cur=null,curList=[];
+function home(){var h='';C.forEach(function(c,k){h+='<button class="tile" style="background:'+c.c+'" data-k="'+k+'"><span class="ic">'+c.i+'</span>'+c.n+'</button>'});$('grid').innerHTML=h;
+ [].forEach.call($('grid').children,function(b){b.onclick=function(){openCat(+b.dataset.k)}})}
+function fill(t,x,d){return t.replace(/\{x\}/g,x||d||'___')}
+function showList(title,items){$('vt').textContent=title;var h='';
+ items.forEach(function(it,i){var p=it.p;h+='<button class="row" data-i="'+i+'"><div class="h">'+esc(fill(p[0],'','___'))+'</div><div class="e">'+esc(fill(p[1],'','___'))+'</div><div class="p">'+esc(fill(p[2],'','___'))+'</div></button>'});
+ if(!items.length)h='<p>אין עדיין משפטים.</p>';
+ $('list').innerHTML=h;curList=items;$('view').classList.add('on');$('view').scrollTop=0;
+ [].forEach.call($('list').children,function(b){b.onclick=function(){openBig(curList[+b.dataset.i])}})}
+function openCat(k){var c=C[k];showList(c.i+' '+c.n,c.p.map(function(p){return{p:p}}))}
+$('back').onclick=function(){$('view').classList.remove('on')};
+$('favb').onclick=function(){showList('⭐ שמורים',FV.map(function(p){return{p:p}}))};
+$('q').oninput=function(){var s=this.value.trim();if(!s){$('view').classList.remove('on');return}
+ var r=[];C.forEach(function(c){c.p.forEach(function(p){if(p[0].indexOf(s)>-1||p[1].toLowerCase().indexOf(s.toLowerCase())>-1)r.push({p:p})})});showList('תוצאות',r)};
+function openBig(it){cur=it.p;var p=cur,ph=p[3];var inp=$('bin');
+ function draw(){var v=ph?inp.value.trim():'';$('ben').textContent=fill(p[1],v,ph&&ph.d);$('bhe').textContent=fill(p[0],'',ph?'...':'');$('bph').textContent=fill(p[2],'','')}
+ if(ph){inp.style.display='block';inp.value='';inp.placeholder=ph.l+' למשל: '+ph.d;inp.oninput=draw}else{inp.style.display='none'}
+ draw();$('bst').textContent=FV.some(function(f){return f[1]==p[1]})?'⭐ נשמר':'⭐ שמור';$('big').classList.add('on')}
+$('bx').onclick=function(){speechSynthesis&&speechSynthesis.cancel();$('big').classList.remove('on')};
+$('bsp').onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance($('ben').textContent);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+$('bst').onclick=function(){var i=-1;FV.forEach(function(f,k){if(f[1]==cur[1])i=k});if(i<0){FV.push(cur);$('bst').textContent='⭐ נשמר'}else{FV.splice(i,1);$('bst').textContent='⭐ שמור'}localStorage.setItem(FK,JSON.stringify(FV))};
+home();
+</script></body></html>
