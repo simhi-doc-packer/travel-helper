@@ -3,11 +3,11 @@ var CATS=[
 {id:'attr',i:'🏛️',n:'אטרקציות',q:['["tourism"~"^(attraction|museum|gallery|zoo|theme_park|aquarium)$"]']},
 {id:'kids',i:'🧒',n:'ילדים ומשפחות',q:['["leisure"~"^(playground|water_park|miniature_golf|trampoline_park|indoor_play)$"]','["tourism"~"^(zoo|theme_park|aquarium)$"]']},
 {id:'night',i:'🔞',n:'חיי לילה (18+)',q:['["amenity"~"^(bar|pub|nightclub|casino)$"]']},
-{id:'shop',i:'🛍️',n:'אאוטלטים וקניונים',q:['["shop"~"^(mall|outlet|department_store)$"]','["shop"]["name"~"outlet",i]']},
+{id:'shop',i:'🛍️',n:'אאוטלטים וקניונים',q:['["shop"~"^(mall|outlet|department_store|shopping_centre)$"]','["shop"]["name"~"outlet|outlets|mall|center|centre|קניון|סנטר|אאוטלט",i]','["landuse"="retail"]["name"]','["building"="retail"]["name"]','["amenity"="marketplace"]["name"]']},
 {id:'local',i:'🧺',n:'תוצרת ויצירה מקומית',q:['["shop"~"^(farm|deli|craft|gift|ceramics|cheese|wine|chocolate|pottery)$"]','["amenity"="marketplace"]']},
 {id:'nature',i:'🌿',n:'טבע',q:['["leisure"~"^(park|nature_reserve|garden)$"]','["natural"~"^(beach|peak|waterfall)$"]','["tourism"="viewpoint"]']}];
 var TL={attraction:'אטרקציה',museum:'מוזיאון',gallery:'גלריה',zoo:'גן חיות',theme_park:'פארק שעשועים',aquarium:'אקווריום',playground:'גן משחקים',water_park:'פארק מים',miniature_golf:'מיני גולף',trampoline_park:'פארק טרמפולינות',indoor_play:'משחקייה',bar:'בר',pub:'פאב',nightclub:'מועדון לילה',casino:'קזינו',mall:'קניון',outlet:'אאוטלט',department_store:'חנות כלבו',farm:'חנות חווה',deli:'מעדניה',craft:'יצירה ומלאכה',gift:'מתנות',ceramics:'קרמיקה',cheese:'גבינות',wine:'יין',chocolate:'שוקולד',pottery:'כלי חרס',marketplace:'שוק',park:'פארק',nature_reserve:'שמורת טבע',garden:'גן',beach:'חוף',peak:'פסגה',waterfall:'מפל',viewpoint:'נקודת תצפית'};
-var S={place:null,off:0,sel:{attr:1},rad:3000,showAll:false,items:[],busy:false,cands:[]};
+var S={more:{},place:null,off:0,sel:{attr:1},rad:3000,showAll:false,items:[],busy:false,cands:[]};
 var D='';function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 var DN={mo:1,tu:2,we:3,th:4,fr:5,sa:6,su:0};
@@ -41,7 +41,7 @@ function build(){
  $('exx').onclick=function(){c.classList.remove('on')};
  $('exgo').onclick=function(){geo($('excity').value)};$('excity').onkeydown=function(e){if(e.key=='Enter')geo(this.value)};
  $('exgps').onclick=gps;chips();rads()}
-function chips(){var h='';CATS.forEach(function(c){h+='<button class="exchip'+(S.sel[c.id]?' on':'')+'" data-c="'+c.id+'">'+c.i+' '+c.n+'</button>'});$('exchips').innerHTML=h;[].forEach.call($('exchips').children,function(b){b.onclick=function(){S.sel[b.dataset.c]=S.sel[b.dataset.c]?0:1;chips();if(S.place)search()}})}
+function chips(){var all=CATS.every(function(c){return S.sel[c.id]});var h='<button class="exchip'+(all?' on':'')+'" data-c="ALL">⭐ הכל</button>';CATS.forEach(function(c){h+='<button class="exchip'+(S.sel[c.id]?' on':'')+'" data-c="'+c.id+'">'+c.i+' '+c.n+'</button>'});$('exchips').innerHTML=h;[].forEach.call($('exchips').children,function(b){b.onclick=function(){if(b.dataset.c=='ALL'){var a=CATS.every(function(c){return S.sel[c.id]});CATS.forEach(function(c){S.sel[c.id]=a?0:1})}else S.sel[b.dataset.c]=S.sel[b.dataset.c]?0:1;chips();if(S.place)search()}})}
 function rads(){var h='';[1000,3000,10000].forEach(function(r){h+='<button class="exchip'+(S.rad==r?' on':'')+'" data-r="'+r+'">'+(r/1000)+' ק"מ</button>'});$('exrad').innerHTML=h;[].forEach.call($('exrad').children,function(b){b.onclick=function(){S.rad=+b.dataset.r;rads();if(S.place)search()}})}
 function st(t){$('exstat').textContent=t||''}
 function geo(q){q=(q||'').trim();if(!q){st('כתוב עיר ומדינה.');return}
@@ -57,10 +57,15 @@ function gps(){if(!navigator.geolocation){st('המכשיר לא תומך במי�
 function pick(x){S.place=x;$('explace').textContent='📍 '+x.name+(x.c?', '+x.c:'');st('בודק שעה מקומית...');
  fetch('https://api.open-meteo.com/v1/forecast?latitude='+x.lat+'&longitude='+x.lon+'&current=temperature_2m&timezone=auto').then(function(r){return r.json()}).then(function(d){S.off=d.utc_offset_seconds||0;S.tz=d.timezone;search()}).catch(function(){S.off=-new Date().getTimezoneOffset()*60;search()})}
 function search(){var p=S.place;if(!p)return;var sel=CATS.filter(function(c){return S.sel[c.id]});if(!sel.length){st('בחר לפחות קטגוריה אחת.');$('exres').innerHTML='';return}
- st('מחפש מקומות באזור...');$('exres').innerHTML='';var body='';sel.forEach(function(c){c.q.forEach(function(q){body+='nwr'+q+'(around:'+S.rad+','+p.lat+','+p.lon+');'})});
- var data='[out:json][timeout:25];('+body+');out center tags 150;';
+ S.more={};st('מחפש מקומות באזור...');$('exres').innerHTML='';var body='';sel.forEach(function(c){c.q.forEach(function(q){body+='nwr'+q+'(around:'+S.rad+','+p.lat+','+p.lon+');'})});
+ var data='[out:json][timeout:60];('+body+');out center tags;';
  var tryU=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
- (function go(i){var ac=new AbortController();var to=setTimeout(function(){ac.abort()},18000);fetch(tryU[i%tryU.length],{signal:ac.signal,method:'POST',body:'data='+encodeURIComponent(data),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){clearTimeout(to);S.items=j.elements||[];show()}).catch(function(){if(i+1<tryU.length*2)setTimeout(function(){go(i+1)},i>=tryU.length-1?2500:0);else st('שירות המקומות עמוס או לא זמין כרגע. נסה שוב בעוד דקה, או הקטן את הטווח.')})})(0)}
+ (function go(i){var ac=new AbortController();var to=setTimeout(function(){ac.abort()},50000);fetch(tryU[i%tryU.length],{signal:ac.signal,method:'POST',body:'data='+encodeURIComponent(data),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){clearTimeout(to);S.items=j.elements||[];show()}).catch(function(){if(i+1<tryU.length*2)setTimeout(function(){go(i+1)},i>=tryU.length-1?2500:0);else nom(sel)})})(0)}
+var NQ={attr:['tourism attraction','museum'],kids:['playground','amusement park'],night:['bar','nightclub'],shop:['retail','shopping mall','outlet','מרכז מסחרי','קניון'],local:['market','farm shop'],nature:['park','nature reserve']};
+function nom(sel){var p=S.place,r=Math.max(S.rad,1000),dl=r/111000,dn=r/(111000*Math.cos(p.lat*Math.PI/180));var vb=(p.lon-dn)+','+(p.lat+dl)+','+(p.lon+dn)+','+(p.lat-dl);var qs=[];sel.forEach(function(c){(NQ[c.id]||[]).forEach(function(q){qs.push([c,q])})});qs=qs.slice(0,16);var out=[],seen={};
+ st('שירות המקומות הראשי עמוס, מנסה מקור גיבוי...');
+ (function nx(i){if(i>=qs.length){S.items=out;S.fb=true;if(!out.length){S.items=[];st('שני שירותי המקומות לא החזירו תוצאות כרגע (ייתכן עומס). נסה שוב בעוד דקה.');return}show();return}
+  fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=20&bounded=1&viewbox='+vb+'&q='+encodeURIComponent(qs[i][1])+'&accept-language=he').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){a.forEach(function(x){var k=x.osm_type+x.osm_id;if(seen[k])return;seen[k]=1;var t={name:x.name||(x.display_name||'').split(',')[0]};t[x.category]=x.type;out.push({lat:+x.lat,lon:+x.lon,tags:t})});setTimeout(function(){nx(i+1)},1100)}).catch(function(){setTimeout(function(){nx(i+1)},1100)})})(0)}
 function typ(t){var k=['tourism','leisure','amenity','shop','natural'];for(var i=0;i<k.length;i++){var v=t[k[i]];if(v&&TL[v])return TL[v]}return t.shop||t.tourism||t.leisure||t.amenity||''}
 function show(){var p=S.place,now=new Date(Date.now()+S.off*1000),seen={},L=[];
  S.items.forEach(function(e){var t=e.tags||{};var name=t['name:he']||t.name||t['name:en'];if(!name)return;var la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);if(!la)return;var k=name+'|'+Math.round(la*500)+'|'+Math.round(lo*500);if(seen[k])return;seen[k]=1;L.push({n:name,t:t,la:la,lo:lo,d:dist(p.lat,p.lon,la,lo),o:parseOH(t.opening_hours,now)})});
@@ -70,8 +75,8 @@ function show(){var p=S.place,now=new Date(Date.now()+S.off*1000),seen={},L=[];
  var h='';h+=sec('פתוח עכשיו',op,'op');h+=sec('שעות הפתיחה לא מופיעות במקור (אי אפשר לדעת אם פתוח)',un,'un');
  if(cl.length)h+='<button class="exchip" id="excl">'+(S.showAll?'הסתר':'הצג')+' '+cl.length+' סגורים כרגע</button>'+(S.showAll?sec('סגור כרגע',cl,'cl'):'');
  if(!L.length)h='<p class="exnote">לא נמצאו מקומות בטווח הזה. נסה טווח גדול יותר או קטגוריה אחרת.</p>';
- $('exres').innerHTML=h;if($('excl'))$('excl').onclick=function(){S.showAll=!S.showAll;show()}}
-function sec(title,arr,cls){if(!arr.length)return'';var h='<div class="exlab">'+title+'</div>';arr.slice(0,40).forEach(function(x){h+=card(x,cls)});if(arr.length>40)h+='<p class="exnote">מוצגים 40 הקרובים ביותר מתוך '+arr.length+'.</p>';return h}
+ if(S.fb){h='<p class="exnote">המקור הראשי היה עמוס, לכן התוצאות ממקור גיבוי (Nominatim, OpenStreetMap): בלי שעות פתיחה ובלי מחירים, ויכולות להיות חלקיות.</p>'+h;S.fb=false}$('exres').innerHTML=h;[].forEach.call(document.querySelectorAll('.exmore'),function(b){b.onclick=function(){S.more[b.dataset.k]=(S.more[b.dataset.k]||40)+60;show()}});if($('excl'))$('excl').onclick=function(){S.showAll=!S.showAll;show()}}
+function sec(title,arr,cls){if(!arr.length)return'';var h='<div class="exlab">'+title+'</div>';var n=S.more[cls]||40;arr.slice(0,n).forEach(function(x){h+=card(x,cls)});if(arr.length>n)h+='<button class="exchip exmore" data-k="'+cls+'">הצג עוד (מוצגים '+n+' מתוך '+arr.length+', לפי קרבה)</button>';return h}
 function card(x,cls){var t=x.t,a=[];if(t['addr:street'])a.push(t['addr:street']+(t['addr:housenumber']?' '+t['addr:housenumber']:''));if(t['addr:city'])a.push(t['addr:city']);
  var price;if(t.charge)price='מחיר: '+esc(t.charge);else if(t.fee=='no')price='כניסה חינם (לפי המקור)';else if(t.fee=='yes')price='כניסה בתשלום, המחיר לא מופיע במקור';else price='מחיר: לא מופיע במקור';
  var badge=cls=='op'?'<span class="exb1 g">פתוח עכשיו</span>':cls=='cl'?'<span class="exb1 r">סגור</span>':'<span class="exb1">שעות לא ידועות</span>';
