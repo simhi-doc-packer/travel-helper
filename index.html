@@ -37,11 +37,12 @@ input.s{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--hair)
 .acts{display:flex;gap:8px}
 .acts button{flex:1;border:0;border-radius:14px;padding:15px 6px;font-size:16px;font-weight:600;font-family:inherit;background:var(--teal);color:#fff}
 .acts button.alt{background:#eef8f2;color:#1f5d44;border:1px solid #cfe5d8}
-.tr-add{display:block;width:100%;margin-top:6px;padding:14px;border:1.5px dashed var(--teal);border-radius:14px;background:#eef8f2;color:#1f5d44;font-size:16px;font-weight:600;font-family:inherit}.row.cus{background:#fff0dc;border-color:#f1d3a6}.row.cus .sp{background:#fde2b8}.mv{display:flex;flex-direction:column;width:56px;border-right:1px solid var(--hair)}.mv button{flex:1;border:0;background:#eef8f2;font-size:18px;color:#1f5d44;font-family:inherit}.mv button+button{border-top:1px solid var(--hair)}</style></head><body>
-<div class="app"><h1>עוזר טיולים</h1><p class="sub">בחרו מצב, ולחצו על משפט כדי להראות או להשמיע</p>
+.tr-add{display:block;width:100%;margin-top:6px;padding:14px;border:1.5px dashed var(--teal);border-radius:14px;background:#eef8f2;color:#1f5d44;font-size:16px;font-weight:600;font-family:inherit}.row.cus{background:#fff0dc;border-color:#f1d3a6}.row.cus .sp{background:#fde2b8}.mv{display:flex;flex-direction:column;width:56px;border-right:1px solid var(--hair)}.mv button{flex:1;border:0;background:#eef8f2;font-size:18px;color:#1f5d44;font-family:inherit}.mv button+button{border-top:1px solid var(--hair)}.app{position:relative}#gear{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);width:42px;height:42px;border:0;border-radius:50%;background:#f4efec;font-size:22px;line-height:42px;padding:0}.vopt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fff;border:1px solid var(--hair);border-radius:14px;padding:14px 14px;margin-bottom:8px;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink)}.vopt.on{border-color:var(--teal);background:#eef8f2}.vi{font-size:26px}.vn{flex:1}.vk{color:var(--teal);font-size:20px}</style></head><body>
+<div class="app"><button id="gear" aria-label="הגדרות">⚙️</button><h1>עוזר טיולים</h1><p class="sub">בחרו מצב, ולחצו על משפט כדי להראות או להשמיע</p>
 <input class="s" id="q" placeholder="חיפוש משפט (בעברית)">
 <div class="grid" id="grid"></div>
 <button class="fav" id="favb">⭐ המשפטים ששמרתי</button></div>
+<div class="view" id="set"><div class="top"><button class="back" id="setx">חזרה</button><h2 style="flex:1">הגדרות</h2></div><div style="font-size:16px;font-weight:700;margin:6px 2px 8px">קול ההשמעה</div><div id="vlist"></div><div id="vstat" style="color:var(--ink2);font-size:13px;margin:6px 2px"></div><p style="font-size:13px;color:var(--ink2);margin:14px 2px">קולות והגדרות נוספים יתווספו כאן.</p></div>
 <div class="view" id="view"><div class="top"><button class="back" id="back">חזרה</button><h2 id="vt" style="flex:1"></h2><button class="back" id="ord" style="display:none">↕ סידור</button></div><div id="list"></div></div>
 <div class="big" id="big"><button class="x" id="bx">סגירה</button><div class="en" id="ben"></div><div class="he" id="bhe"></div><div class="ph" id="bph"></div><input id="bin" style="display:none"><a id="brec" target="_blank" rel="noopener" style="display:none;margin-bottom:8px;text-align:center;text-decoration:none;color:#1f5d44;background:#eef8f2;border:1px solid #cfe5d8;border-radius:12px;padding:11px;font-size:15px;font-family:inherit">🎙️ שלח להקלטה (אקבל קול אנושי)</a><button id="bdel" style="display:none;margin-bottom:8px;border:0;background:#fbd9d9;border-radius:12px;padding:10px;font-size:15px;font-family:inherit">🗑️ מחיקת המשפט</button><div class="acts"><button id="bsp">🔊 השמע</button><button class="alt" id="bst">⭐ שמור</button></div></div>
 <div class="big" id="tr"><button class="x" id="trx">סגירה</button><div style="flex:1;overflow:auto;padding-top:14px"><div class="he" id="trhe" style="font-size:20px;color:var(--ink)"></div><textarea id="tren" rows="4" style="width:100%;font-size:20px;direction:ltr;text-align:left;border:1px solid var(--hair);border-radius:12px;padding:10px;font-family:inherit;margin:10px 0"></textarea><div class="ph" id="trmsg" style="color:var(--ink2)"></div><label style="display:block;font-size:14px;margin:8px 0 4px">לשמור בקובייה:</label><select id="trcat" style="width:100%;font-size:17px;padding:10px;border-radius:12px;border:1px solid var(--hair);background:#fff;font-family:inherit"></select><p style="font-size:12.5px;color:var(--ink2)">המשפט שכתבת נשלח לשירות תרגום חיצוני (MyMemory). משפטים מתורגמים נשמרים רק בטלפון, ובלי הקלטה: ההשמעה בקול הטלפון.</p></div><div class="acts"><button class="alt" id="trre">תרגם שוב</button><button class="alt" id="trsp">🔊 השמע</button><button id="trsv">שמור</button></div></div>
@@ -258,16 +259,14 @@ $('bdel').onclick=function(){CUS=CUS.filter(function(x){return !(x.p[0]==cur[0]&
 $('bx').onclick=function(){speechSynthesis&&speechSynthesis.cancel();$('big').classList.remove('on')};
 $('bsp').onclick=function(){if(ph0&&$('bin').value.trim()){say($('ben').textContent)}else{play(cur)}};
 $('bst').onclick=function(){var i=-1;FV.forEach(function(f,k){if(f[1]==cur[1])i=k});if(i<0){FV.push(cur);$('bst').textContent='⭐ נשמר'}else{FV.splice(i,1);$('bst').textContent='⭐ שמור'}localStorage.setItem(FK,JSON.stringify(FV))};
+
+var VOICES=[],LOADED=null,VTOK=0,VID=localStorage.getItem('tr1voice')||'';
+function loadVoice(id){var v=VOICES.filter(function(x){return x.id==id})[0];if(!v)return;var tok=++VTOK;AB={};AX={};AXT={};LOADED=null;VID=id;localStorage.setItem('tr1voice',id);var i=0;stat();(function nx(){if(tok!=VTOK)return;if(i>=v.files.length){LOADED=id;stat();return}var s=document.createElement('script');s.src=v.files[i++]+'?v='+(v.rev||1);s.onload=nx;s.onerror=nx;document.body.appendChild(s)})()}
+function stat(){var el=$('vstat');if(!el)return;el.textContent=LOADED?'':'טוען את הקול...'}
+function renderSet(){var o='';VOICES.forEach(function(v){o+='<button class="vopt'+(v.id==VID?' on':'')+'" data-v="'+v.id+'"><span class="vi">'+v.i+'</span><span class="vn">'+v.n+'</span><span class="vk">'+(v.id==VID?'✓':'')+'</span></button>'});$('vlist').innerHTML=o;[].forEach.call($('vlist').querySelectorAll('.vopt'),function(b){b.onclick=function(){loadVoice(b.dataset.v);renderSet()}});stat()}
+$('gear').onclick=function(){renderSet();$('set').classList.add('on')};
+$('setx').onclick=function(){$('set').classList.remove('on')};
+(function(){var s=document.createElement('script');s.src='voices.js?t='+Date.now();s.onload=s.onerror=function(){if(!VOICES.length)VOICES=[{id:'woman',n:'אישה',i:'👩',files:['au1.js','au2.js','au3.js','au4.js','au5.js','au6.js','au7.js','au8.js','au9.js','extra.js']}];if(!VOICES.some(function(v){return v.id==VID}))VID=VOICES[0].id;loadVoice(VID)};document.body.appendChild(s)})();
 home();
 </script>
-<script src="extra.js"></script>
-<script src="au1.js"></script>
-<script src="au2.js"></script>
-<script src="au3.js"></script>
-<script src="au4.js"></script>
-<script src="au5.js"></script>
-<script src="au6.js"></script>
-<script src="au7.js"></script>
-<script src="au8.js"></script>
-<script src="au9.js"></script>
 </body></html>
