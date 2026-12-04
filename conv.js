@@ -1,0 +1,53 @@
+var CV=(function(){
+var L=[['he','עברית','he-IL'],['en','English','en-US'],['ar','العربية','ar-SA'],['ru','Русский','ru-RU'],['es','Español','es-ES'],['fr','Français','fr-FR'],['de','Deutsch','de-DE'],['it','Italiano','it-IT'],['pt','Português','pt-PT'],['pt-BR','Português (Brasil)','pt-BR'],['nl','Nederlands','nl-NL'],['el','Ελληνικά','el-GR'],['tr','Türkçe','tr-TR'],['pl','Polski','pl-PL'],['cs','Čeština','cs-CZ'],['sk','Slovenčina','sk-SK'],['hu','Magyar','hu-HU'],['ro','Română','ro-RO'],['bg','Български','bg-BG'],['sr','Српски','sr-RS'],['hr','Hrvatski','hr-HR'],['uk','Українська','uk-UA'],['sv','Svenska','sv-SE'],['no','Norsk','nb-NO'],['da','Dansk','da-DK'],['fi','Suomi','fi-FI'],['is','Íslenska','is-IS'],['et','Eesti','et-EE'],['lv','Latviešu','lv-LV'],['lt','Lietuvių','lt-LT'],['sl','Slovenščina','sl-SI'],['ka','ქართული','ka-GE'],['hy','Հայերեն','hy-AM'],['fa','فارسی','fa-IR'],['hi','हिन्दी','hi-IN'],['bn','বাংলা','bn-BD'],['ur','اردو','ur-PK'],['ta','தமிழ்','ta-IN'],['te','తెలుగు','te-IN'],['th','ไทย','th-TH'],['vi','Tiếng Việt','vi-VN'],['id','Bahasa Indonesia','id-ID'],['ms','Bahasa Melayu','ms-MY'],['fil','Filipino','fil-PH'],['zh-CN','中文 (简体)','zh-CN'],['zh-TW','中文 (繁體)','zh-TW'],['ja','日本語','ja-JP'],['ko','한국어','ko-KR'],['sw','Kiswahili','sw-KE'],['am','አማርኛ','am-ET'],['af','Afrikaans','af-ZA']];
+var S={a:'he',b:'en',log:[],rec:null,busy:0};
+try{var sv=JSON.parse(localStorage.getItem('tr1conv')||'{}');if(sv.a)S.a=sv.a;if(sv.b)S.b=sv.b}catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function nm(c){for(var i=0;i<L.length;i++)if(L[i][0]==c)return L[i][1];return c}
+function bcp(c){for(var i=0;i<L.length;i++)if(L[i][0]==c)return L[i][2];return c}
+function mmc(c){return c=='fil'?'tl':c=='no'?'nb':c}
+function opts(sel){return L.map(function(x){return '<option value="'+x[0]+'"'+(x[0]==sel?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function build(){var c=$('cv');c.innerHTML='<div class="top"><button class="back" id="cvx">חזרה</button><h2 style="flex:1">🎙️ שיחה ותרגום</h2></div><div class="cvb">'+
+'<div class="cvr"><div class="cvc"><div class="exlab" style="margin:0 2px 4px">אני מדבר</div><select id="cva" class="cvs">'+opts(S.a)+'</select></div><button id="cvsw" class="cvsw" aria-label="החלף">⇄</button><div class="cvc"><div class="exlab" style="margin:0 2px 4px">הצד השני מדבר</div><select id="cvb" class="cvs">'+opts(S.b)+'</select></div></div>'+
+'<div class="cvr"><button id="cvma" class="cvmic">🎤<span id="cvla"></span></button><button id="cvmb" class="cvmic o">🎤<span id="cvlb"></span></button></div>'+
+'<div id="cvst" class="exnote"></div>'+
+'<div class="cvr" style="margin-top:6px"><input id="cvin" class="s" style="margin:0;flex:1" placeholder="או הקלידו כאן (זיהוי שפה אוטומטי)"><button id="cvgo" class="exbtn" style="flex:0 0 auto;padding:11px 16px">תרגם</button></div>'+
+'<div id="cvlog"></div><button class="exchip" id="cvclr" style="margin-top:8px">נקה שיחה</button>'+
+'<p class="exnote" style="margin-top:14px">איך זה עובד: לוחצים על המיקרופון של מי שמדבר, מדברים, והתרגום מופיע ומושמע בשפה של הצד השני. זיהוי דיבור אוטומטי בין שפות לא אפשרי בדפדפן, לכן יש מיקרופון לכל צד. הקלדה כן מזהה שפה אוטומטית. התרגום והזיהוי עוברים דרך שירותים חינמיים (MyMemory, ועל ידי הדפדפן או Apple/Google לדיבור), והטקסט נשלח אליהם. התרגום מכונה ולא תמיד מדויק.</p></div>';
+$('cvx').onclick=function(){stop();c.classList.remove('on')};
+$('cva').onchange=function(){S.a=this.value;sv2();lab()};$('cvb').onchange=function(){S.b=this.value;sv2();lab()};
+$('cvsw').onclick=function(){var t=S.a;S.a=S.b;S.b=t;$('cva').value=S.a;$('cvb').value=S.b;sv2();lab()};
+$('cvma').onclick=function(){listen('a')};$('cvmb').onclick=function(){listen('b')};
+$('cvgo').onclick=function(){var t=$('cvin').value.trim();if(t){$('cvin').value='';auto(t)}};
+$('cvin').onkeydown=function(e){if(e.key=='Enter')$('cvgo').onclick()};
+$('cvclr').onclick=function(){S.log=[];draw()};
+lab();draw();
+if(!SR)st('הדפדפן הזה לא תומך בזיהוי דיבור. אפשר להקליד, והתרגום יושמע. ב-iPhone נסו Safari רגיל (לא אפליקציה שמורה במסך הבית) ובדקו שהכתבה (Dictation) מופעלת בהגדרות.')}
+function sv2(){try{localStorage.setItem('tr1conv',JSON.stringify({a:S.a,b:S.b}))}catch(e){}}
+function lab(){$('cvla').textContent=' '+nm(S.a);$('cvlb').textContent=' '+nm(S.b)}
+function st(t){$('cvst').textContent=t}
+function stop(){try{if(S.rec)S.rec.abort()}catch(e){}S.rec=null;if(window.speechSynthesis)speechSynthesis.cancel();[].forEach.call(document.querySelectorAll('.cvmic'),function(b){b.classList.remove('rec')})}
+function listen(side){if(!SR){st('אין תמיכה בזיהוי דיבור בדפדפן הזה. אפשר להקליד.');return}
+ if(S.rec){var was=S.recSide;stop();if(was==side){st('');return}}
+ var r=new SR();S.rec=r;S.recSide=side;r.lang=bcp(S[side]);r.interimResults=true;r.continuous=false;r.maxAlternatives=1;var fin='';
+ var btn=$(side=='a'?'cvma':'cvmb');btn.classList.add('rec');st('מקשיב ב'+nm(S[side])+'... דברו עכשיו');
+ r.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript}fin=t;$('cvst').textContent='שומע: '+t};
+ r.onerror=function(e){var m=e.error=='not-allowed'||e.error=='service-not-allowed'?'אין הרשאה למיקרופון או לזיהוי דיבור. אשרו בהגדרות Safari ובהגדרות הכתבה של ה-iPhone.':e.error=='no-speech'?'לא שמעתי כלום, נסו שוב.':e.error=='language-not-supported'?'השפה הזאת לא נתמכת בזיהוי דיבור במכשיר הזה. אפשר להקליד.':'שגיאת זיהוי דיבור ('+e.error+').';st(m)};
+ r.onend=function(){btn.classList.remove('rec');S.rec=null;if(fin){st('מתרגם...');tr(fin,side)}else if($('cvst').textContent.indexOf('מקשיב')==0||$('cvst').textContent.indexOf('שומע')==0)st('לא נקלט דיבור, נסו שוב.')};
+ try{r.start()}catch(e){st('לא הצלחתי להפעיל את המיקרופון.')}}
+function mm(q,from,to){return fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+encodeURIComponent(from+'|'+to)).then(function(r){return r.json()}).then(function(d){if(d.responseStatus&&d.responseStatus!=200)throw new Error(d.responseDetails||'err');var t=d.responseData&&d.responseData.translatedText;if(!t)throw new Error('empty');var tx=document.createElement('textarea');tx.innerHTML=t;return{t:tx.value,det:d.responseData.detectedLanguage||d.detectedLanguage}})}
+function tr(text,side){var from=S[side],to=S[side=='a'?'b':'a'];if(from==to){add(side,text,text,from,to);return}
+ mm(text,mmc(from),mmc(to)).then(function(x){add(side,text,x.t,from,to);st('')}).catch(function(){st('התרגום לא זמין כרגע (ייתכן שהמכסה היומית החינמית נגמרה או אין אינטרנט). נסו שוב בעוד דקה.')})}
+function auto(text){st('מזהה שפה ומתרגם...');var heb=/[\u0590-\u05FF]/.test(text);
+ if(S.a=='he'&&heb){tr(text,'a');return}
+ mm(text,'Autodetect',mmc(S.a)).then(function(x){var d=(x.det||'').toLowerCase();var match=null;L.forEach(function(l){if(l[0].toLowerCase()==d||l[0].toLowerCase().split('-')[0]==d)match=match||l[0]});
+  if(!match||match==S.a){tr(text,'a');return}
+  S.b=match;$('cvb').value=match;sv2();lab();add('b',text,x.t,match,S.a);st('זוהתה שפה: '+nm(match))}).catch(function(){tr(text,'a')})}
+function add(side,src,dst,from,to){S.log.push({side:side,src:src,dst:dst,from:from,to:to});draw();say(dst,to)}
+function say(t,l){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=bcp(l);var vs=speechSynthesis.getVoices(),p=u.lang.split('-')[0];for(var i=0;i<vs.length;i++){if(vs[i].lang==u.lang||vs[i].lang.replace('_','-')==u.lang){u.voice=vs[i];break}}if(!u.voice)for(var j=0;j<vs.length;j++){if(vs[j].lang.split(/[-_]/)[0]==p){u.voice=vs[j];break}}speechSynthesis.speak(u)}catch(e){}}
+function draw(){var h='';if(!S.log.length)h='<p class="exnote" style="text-align:center;margin-top:16px">השיחה תופיע כאן.</p>';
+ for(var i=S.log.length-1;i>=0;i--){var m=S.log[i];h+='<div class="cvm '+(m.side=='a'?'ma':'mb')+'"><div class="cvf">'+esc(nm(m.from))+'</div><div class="cvo">'+esc(m.src)+'</div><div class="cvt" dir="auto">'+esc(m.dst)+'</div><button class="cvp" data-i="'+i+'">🔊 '+esc(nm(m.to))+'</button></div>'}
+ $('cvlog').innerHTML=h;[].forEach.call(document.querySelectorAll('.cvp'),function(b){b.onclick=function(){var m=S.log[+b.dataset.i];say(m.dst,m.to)}})}
+return{open:function(){if(!$('cvx'))build();$('cv').classList.add('on')}}})();
