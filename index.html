@@ -474,7 +474,7 @@ function dstList(q){q=(q||'').trim();var h='<button class="excand" data-d="">�
 $('dstb').onclick=function(){$('dstq').value='';dstList('');$('dst').classList.add('on')};
 $('dstx').onclick=function(){$('dst').classList.remove('on')};$('dstq').oninput=function(){dstList(this.value)};
 dstLabel();
-$('cvopen').onclick=function(){if(typeof CV!='undefined'){CV.open();return}var s=document.createElement('script');s.src='conv.js?v=7';s.onload=function(){CV.open()};document.body.appendChild(s)};
+$('cvopen').onclick=function(){if(typeof CV!='undefined'){CV.open();return}var s=document.createElement('script');s.src='conv.js?v=8';s.onload=function(){CV.open()};document.body.appendChild(s)};
 $('exopen').onclick=function(){if(typeof EX!='undefined'){EX.open();return}var s=document.createElement('script');s.src='explore.js?v=2';s.onload=function(){EX.open()};document.body.appendChild(s)};
 $('setx').onclick=function(){$('set').classList.remove('on')};
 (function(){var s=document.createElement('script');s.src='voices.js?t='+Date.now();s.onload=s.onerror=function(){if(!VOICES.length)VOICES=[{id:'woman',n:'אישה',i:'👩',files:['au1.js','au2.js','au3.js','au4.js','au5.js','au6.js','au7.js','au8.js','au9.js','extra.js']}];if(!VOICES.some(function(v){return v.id==VID&&!v.soon&&v.files&&v.files.length}))VID=VOICES.filter(function(v){return !v.soon&&v.files&&v.files.length})[0].id;loadVoice(VID)};document.body.appendChild(s)})();
