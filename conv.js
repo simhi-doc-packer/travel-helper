@@ -1,7 +1,7 @@
 var CV=(function(){
 var L=[['he','עברית','he-IL'],['en','English','en-US'],['ar','العربية','ar-SA'],['ru','Русский','ru-RU'],['es','Español','es-ES'],['fr','Français','fr-FR'],['de','Deutsch','de-DE'],['it','Italiano','it-IT'],['pt','Português','pt-PT'],['pt-BR','Português (Brasil)','pt-BR'],['nl','Nederlands','nl-NL'],['el','Ελληνικά','el-GR'],['tr','Türkçe','tr-TR'],['pl','Polski','pl-PL'],['cs','Čeština','cs-CZ'],['sk','Slovenčina','sk-SK'],['hu','Magyar','hu-HU'],['ro','Română','ro-RO'],['bg','Български','bg-BG'],['sr','Српски','sr-RS'],['hr','Hrvatski','hr-HR'],['uk','Українська','uk-UA'],['sv','Svenska','sv-SE'],['no','Norsk','nb-NO'],['da','Dansk','da-DK'],['fi','Suomi','fi-FI'],['is','Íslenska','is-IS'],['et','Eesti','et-EE'],['lv','Latviešu','lv-LV'],['lt','Lietuvių','lt-LT'],['sl','Slovenščina','sl-SI'],['ka','ქართული','ka-GE'],['hy','Հայերեն','hy-AM'],['fa','فارسی','fa-IR'],['hi','हिन्दी','hi-IN'],['bn','বাংলা','bn-BD'],['ur','اردو','ur-PK'],['ta','தமிழ்','ta-IN'],['te','తెలుగు','te-IN'],['th','ไทย','th-TH'],['vi','Tiếng Việt','vi-VN'],['id','Bahasa Indonesia','id-ID'],['ms','Bahasa Melayu','ms-MY'],['fil','Filipino','fil-PH'],['zh-CN','中文 (简体)','zh-CN'],['zh-TW','中文 (繁體)','zh-TW'],['ja','日本語','ja-JP'],['ko','한국어','ko-KR'],['sw','Kiswahili','sw-KE'],['am','አማርኛ','am-ET'],['af','Afrikaans','af-ZA']];
-var S={a:'he',b:'en',log:[],rec:null,busy:0};
-try{var sv=JSON.parse(localStorage.getItem('tr1conv')||'{}');if(sv.a)S.a=sv.a;if(sv.b)S.b=sv.b}catch(e){}
+var S={a:'he',b:'en',log:[],rec:null,busy:0,mode:'cont',active:false};
+try{var sv=JSON.parse(localStorage.getItem('tr1conv')||'{}');if(sv.a)S.a=sv.a;if(sv.b)S.b=sv.b;if(sv.m)S.mode=sv.m}catch(e){}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function nm(c){for(var i=0;i<L.length;i++)if(L[i][0]==c)return L[i][1];return c}
@@ -12,42 +12,48 @@ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function build(){var c=$('cv');c.innerHTML='<div class="top"><button class="back" id="cvx">חזרה</button><h2 style="flex:1">🎙️ שיחה ותרגום</h2></div><div class="cvb">'+
 '<div class="cvr"><div class="cvc"><div class="exlab" style="margin:0 2px 4px">אני מדבר</div><select id="cva" class="cvs">'+opts(S.a)+'</select></div><button id="cvsw" class="cvsw" aria-label="החלף">⇄</button><div class="cvc"><div class="exlab" style="margin:0 2px 4px">הצד השני מדבר</div><select id="cvb" class="cvs">'+opts(S.b)+'</select></div></div>'+
 '<div class="cvr"><button id="cvma" class="cvmic">🎤<span id="cvla"></span></button><button id="cvmb" class="cvmic o">🎤<span id="cvlb"></span></button></div>'+
-'<div id="cvst" class="exnote"></div>'+
+'<div class="cvr" style="margin:4px 0;align-items:center"><button class="exchip cvmd" data-m="manual">לחיצה לכל משפט</button><button class="exchip cvmd" data-m="cont">רציף</button><button class="exchip cvmd" data-m="pp">תור-תור</button><button id="cvstop" class="exchip" style="display:none;margin-right:auto;background:#fbd9d9">⏹ עצור</button></div>'+
+'<div id="cvst" class="exnote" style="margin:2px 2px 4px"></div>'+
 '<div class="cvr" style="margin-top:6px"><input id="cvin" class="s" style="margin:0;flex:1" placeholder="או הקלידו כאן (זיהוי שפה אוטומטי)"><button id="cvgo" class="exbtn" style="flex:0 0 auto;padding:11px 16px">תרגם</button></div>'+
 '<div id="cvlog"></div><button class="exchip" id="cvclr" style="margin-top:8px">נקה שיחה</button>'+
-'<p class="exnote" style="margin-top:14px">איך זה עובד: לוחצים על המיקרופון של מי שמדבר, מדברים, והתרגום מופיע ומושמע בשפה של הצד השני. זיהוי דיבור אוטומטי בין שפות לא אפשרי בדפדפן, לכן יש מיקרופון לכל צד. הקלדה כן מזהה שפה אוטומטית. התרגום והזיהוי עוברים דרך שירותים חינמיים (MyMemory, ועל ידי הדפדפן או Apple/Google לדיבור), והטקסט נשלח אליהם. התרגום מכונה ולא תמיד מדויק.</p></div>';
+'<p class="exnote" style="margin-top:14px">איך זה עובד: לוחצים על המיקרופון של מי שמדבר. במצב רציף המיקרופון ממשיך להאזין לאותו צד אחרי כל תרגום, ובמצב תור-תור הוא עובר לצד השני אחרי כל תרגום (לחיצה על מיקרופון אחר מחליפה צד מיד, ו-עצור מכבה). זיהוי דיבור אוטומטי בין שפות לא אפשרי בדפדפן, לכן יש מיקרופון לכל צד. הקלדה כן מזהה שפה אוטומטית. התרגום והזיהוי עוברים דרך שירותים חינמיים (MyMemory, ועל ידי הדפדפן או Apple/Google לדיבור), והטקסט נשלח אליהם. התרגום מכונה ולא תמיד מדויק.</p></div>';
 $('cvx').onclick=function(){stop();c.classList.remove('on')};
 $('cva').onchange=function(){S.a=this.value;sv2();lab()};$('cvb').onchange=function(){S.b=this.value;sv2();lab()};
 $('cvsw').onclick=function(){var t=S.a;S.a=S.b;S.b=t;$('cva').value=S.a;$('cvb').value=S.b;sv2();lab()};
 $('cvma').onclick=function(){listen('a')};$('cvmb').onclick=function(){listen('b')};
 $('cvgo').onclick=function(){var t=$('cvin').value.trim();if(t){$('cvin').value='';auto(t)}};
 $('cvin').onkeydown=function(e){if(e.key=='Enter')$('cvgo').onclick()};
+[].forEach.call(document.querySelectorAll('.cvmd'),function(b){b.onclick=function(){S.mode=b.dataset.m;sv2();mdraw()}});$('cvstop').onclick=function(){stop();st('')};
 $('cvclr').onclick=function(){S.log=[];draw()};
-lab();draw();
+lab();mdraw();draw();
 if(!SR)st('הדפדפן הזה לא תומך בזיהוי דיבור. אפשר להקליד, והתרגום יושמע. ב-iPhone נסו Safari רגיל (לא אפליקציה שמורה במסך הבית) ובדקו שהכתבה (Dictation) מופעלת בהגדרות.')}
-function sv2(){try{localStorage.setItem('tr1conv',JSON.stringify({a:S.a,b:S.b}))}catch(e){}}
+function sv2(){try{localStorage.setItem('tr1conv',JSON.stringify({a:S.a,b:S.b,m:S.mode}))}catch(e){}}
+function mdraw(){[].forEach.call(document.querySelectorAll('.cvmd'),function(b){b.classList.toggle('on',b.dataset.m==S.mode)})}
 function lab(){$('cvla').textContent=' '+nm(S.a);$('cvlb').textContent=' '+nm(S.b)}
 function st(t){$('cvst').textContent=t}
-function stop(){try{if(S.rec)S.rec.abort()}catch(e){}S.rec=null;if(window.speechSynthesis)speechSynthesis.cancel();[].forEach.call(document.querySelectorAll('.cvmic'),function(b){b.classList.remove('rec')})}
-function listen(side){if(!SR){st('אין תמיכה בזיהוי דיבור בדפדפן הזה. אפשר להקליד.');return}
- if(S.rec){var was=S.recSide;stop();if(was==side){st('');return}}
+function stop(){S.active=false;var sb=$('cvstop');if(sb)sb.style.display='none';try{if(S.rec)S.rec.abort()}catch(e){}S.rec=null;if(window.speechSynthesis)speechSynthesis.cancel();[].forEach.call(document.querySelectorAll('.cvmic'),function(b){b.classList.remove('rec')})}
+function listen(side,auto){if(!SR){st('אין תמיכה בזיהוי דיבור בדפדפן הזה. אפשר להקליד.');return}
+ if(!auto){if(S.rec){var was=S.recSide;var act=S.active;stop();if(was==side&&act){st('');return}}if(S.mode!='manual'){S.active=true}}else if(!S.active)return;
+ if(S.rec){try{S.rec.abort()}catch(e){}}
+ $('cvstop').style.display=S.active?'inline-block':'none';
  var r=new SR();S.rec=r;S.recSide=side;r.lang=bcp(S[side]);r.interimResults=true;r.continuous=false;r.maxAlternatives=1;var fin='';
  var btn=$(side=='a'?'cvma':'cvmb');btn.classList.add('rec');st('מקשיב ב'+nm(S[side])+'... דברו עכשיו');
  r.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript}fin=t;$('cvst').textContent='שומע: '+t};
- r.onerror=function(e){var m=e.error=='not-allowed'||e.error=='service-not-allowed'?'אין הרשאה למיקרופון או לזיהוי דיבור. אשרו בהגדרות Safari ובהגדרות הכתבה של ה-iPhone.':e.error=='no-speech'?'לא שמעתי כלום, נסו שוב.':e.error=='language-not-supported'?'השפה הזאת לא נתמכת בזיהוי דיבור במכשיר הזה. אפשר להקליד.':'שגיאת זיהוי דיבור ('+e.error+').';st(m)};
- r.onend=function(){btn.classList.remove('rec');S.rec=null;if(fin){st('מתרגם...');tr(fin,side)}else if($('cvst').textContent.indexOf('מקשיב')==0||$('cvst').textContent.indexOf('שומע')==0)st('לא נקלט דיבור, נסו שוב.')};
+ r.onerror=function(e){S.err=e.error;if(e.error=='not-allowed'||e.error=='service-not-allowed'||e.error=='language-not-supported')S.active=false;if(e.error=='no-speech'&&S.active){return}var m=e.error=='not-allowed'||e.error=='service-not-allowed'?'אין הרשאה למיקרופון או לזיהוי דיבור. אשרו בהגדרות Safari ובהגדרות הכתבה של ה-iPhone.':e.error=='no-speech'?'לא שמעתי כלום, נסו שוב.':e.error=='language-not-supported'?'השפה הזאת לא נתמכת בזיהוי דיבור במכשיר הזה. אפשר להקליד.':'שגיאת זיהוי דיבור ('+e.error+').';st(m)};
+ r.onend=function(){btn.classList.remove('rec');if(S.rec===r)S.rec=null;if(fin){st('מתרגם...');tr(fin,side)}else if(S.active&&S.mode!='manual'&&S.err!='not-allowed'){S.err=null;setTimeout(function(){listen(side,true)},250)}else{$('cvstop').style.display='none';if($('cvst').textContent.indexOf('מקשיב')==0||$('cvst').textContent.indexOf('שומע')==0)st('לא נקלט דיבור, נסו שוב.')}};
  try{r.start()}catch(e){st('לא הצלחתי להפעיל את המיקרופון.')}}
 function mm(q,from,to){return fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+encodeURIComponent(from+'|'+to)).then(function(r){return r.json()}).then(function(d){if(d.responseStatus&&d.responseStatus!=200)throw new Error(d.responseDetails||'err');var t=d.responseData&&d.responseData.translatedText;if(!t)throw new Error('empty');var tx=document.createElement('textarea');tx.innerHTML=t;return{t:tx.value,det:d.responseData.detectedLanguage||d.detectedLanguage}})}
-function tr(text,side){var from=S[side],to=S[side=='a'?'b':'a'];if(from==to){add(side,text,text,from,to);return}
- mm(text,mmc(from),mmc(to)).then(function(x){add(side,text,x.t,from,to);st('')}).catch(function(){st('התרגום לא זמין כרגע (ייתכן שהמכסה היומית החינמית נגמרה או אין אינטרנט). נסו שוב בעוד דקה.')})}
+function tr(text,side,typed){var from=S[side],to=S[side=='a'?'b':'a'];if(from==to){add(side,text,text,from,to,typed);return}
+ mm(text,mmc(from),mmc(to)).then(function(x){add(side,text,x.t,from,to,typed)}).catch(function(){st('התרגום לא זמין כרגע (ייתכן שהמכסה היומית החינמית נגמרה או אין אינטרנט). נסו שוב בעוד דקה.')})}
 function auto(text){st('מזהה שפה ומתרגם...');var heb=/[\u0590-\u05FF]/.test(text);
- if(S.a=='he'&&heb){tr(text,'a');return}
+ if(S.a=='he'&&heb){tr(text,'a',1);return}
  mm(text,'Autodetect',mmc(S.a)).then(function(x){var d=(x.det||'').toLowerCase();var match=null;L.forEach(function(l){if(l[0].toLowerCase()==d||l[0].toLowerCase().split('-')[0]==d)match=match||l[0]});
-  if(!match||match==S.a){tr(text,'a');return}
-  S.b=match;$('cvb').value=match;sv2();lab();add('b',text,x.t,match,S.a);st('זוהתה שפה: '+nm(match))}).catch(function(){tr(text,'a')})}
-function add(side,src,dst,from,to){S.log.push({side:side,src:src,dst:dst,from:from,to:to});draw();say(dst,to)}
-function say(t,l){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=bcp(l);var vs=speechSynthesis.getVoices(),p=u.lang.split('-')[0];for(var i=0;i<vs.length;i++){if(vs[i].lang==u.lang||vs[i].lang.replace('_','-')==u.lang){u.voice=vs[i];break}}if(!u.voice)for(var j=0;j<vs.length;j++){if(vs[j].lang.split(/[-_]/)[0]==p){u.voice=vs[j];break}}speechSynthesis.speak(u)}catch(e){}}
+  if(!match||match==S.a){tr(text,'a',1);return}
+  S.b=match;$('cvb').value=match;sv2();lab();add('b',text,x.t,match,S.a,1);st('זוהתה שפה: '+nm(match))}).catch(function(){tr(text,'a',1)})}
+function add(side,src,dst,from,to,typed){S.log.push({side:side,src:src,dst:dst,from:from,to:to});draw();st('');say(dst,to,function(){if(typed||!S.active||S.mode=='manual')return;listen(S.mode=='pp'?(side=='a'?'b':'a'):side,true)})}
+function say(t,l,cb){var done=false;function fin(){if(done)return;done=true;if(cb)setTimeout(cb,150)}if(!window.speechSynthesis){fin();return}setTimeout(fin,Math.max(4000,t.length*110));try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=bcp(l);var vs=speechSynthesis.getVoices(),p=u.lang.split('-')[0];for(var i=0;i<vs.length;i++){if(vs[i].lang==u.lang||vs[i].lang.replace('_','-')==u.lang){u.voice=vs[i];break}}if(!u.voice)for(var j=0;j<vs.length;j++){if(vs[j].lang.split(/[-_]/)[0]==p){u.voice=vs[j];break}}u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}}
 function draw(){var h='';if(!S.log.length)h='<p class="exnote" style="text-align:center;margin-top:16px">השיחה תופיע כאן.</p>';
- for(var i=S.log.length-1;i>=0;i--){var m=S.log[i];h+='<div class="cvm '+(m.side=='a'?'ma':'mb')+'"><div class="cvf">'+esc(nm(m.from))+'</div><div class="cvo">'+esc(m.src)+'</div><div class="cvt" dir="auto">'+esc(m.dst)+'</div><button class="cvp" data-i="'+i+'">🔊 '+esc(nm(m.to))+'</button></div>'}
+ for(var i=S.log.length-1;i>=0;i--){var m=S.log[i];h+='<div class="cvm '+(m.side=='a'?'ma':'mb')+'"><div class="cvx2"><div class="cvt" dir="auto">'+esc(m.dst)+'</div><div class="cvo">'+esc(nm(m.from))+': '+esc(m.src)+'</div></div><button class="cvp" data-i="'+i+'" aria-label="השמע">🔊</button></div>'}
  $('cvlog').innerHTML=h;[].forEach.call(document.querySelectorAll('.cvp'),function(b){b.onclick=function(){var m=S.log[+b.dataset.i];say(m.dst,m.to)}})}
-return{open:function(){if(!$('cvx'))build();$('cv').classList.add('on')}}})();
+function sync(){S.dd=typeof DEST!='undefined'?DEST:'';if(typeof destRow=='function'&&destRow()&&foreign()){S.a='he';S.b=destLang();if($('cva')){$('cva').value=S.a;$('cvb').value=S.b;lab()}}}
+return{sync:sync,open:function(){if(S.dd!==DEST){sync();S.dd=DEST}if(!$('cvx'))build();$('cv').classList.add('on')}}})();
