@@ -14,19 +14,42 @@ function build(){var c=$('cv');c.innerHTML='<div class="top"><button class="back
 '<div class="cvr"><button id="cvma" class="cvmic">🎤<span id="cvla"></span></button><button id="cvmauto" class="cvmic" style="flex:1 1 100%;background:#5b6fd6;margin-top:0">🧠 שיחה חכמה: זיהוי שפה אוטומטי</button><button id="cvmb" class="cvmic o">🎤<span id="cvlb"></span></button></div>'+
 '<div class="cvr" style="margin:4px 0;align-items:center"><button class="exchip cvmd" data-m="auto" style="display:none">auto</button><button class="exchip cvmd" data-m="manual">לחיצה לכל משפט</button><button class="exchip cvmd" data-m="cont">רציף</button><button class="exchip cvmd" data-m="pp">תור-תור</button><button id="cvstop" class="exchip" style="display:none;margin-right:auto;background:#fbd9d9">⏹ עצור</button></div>'+
 '<div id="cvst" class="exnote" style="margin:2px 2px 4px"></div>'+
-'<div class="cvr" style="margin-top:6px"><input id="cvin" class="s" style="margin:0;flex:1" placeholder="או הקלידו כאן (זיהוי שפה אוטומטי)"><button id="cvgo" class="exbtn" style="flex:0 0 auto;padding:11px 16px">תרגם</button></div>'+
+'<div id="cveq" aria-label="מד עוצמת שמע"></div>'+
 '<div id="cvlog"></div><button class="exchip" id="cvclr" style="margin-top:8px">נקה שיחה</button>'+
 '<p class="exnote" style="margin-top:14px">איך זה עובד: לוחצים על המיקרופון של מי שמדבר. במצב רציף המיקרופון ממשיך להאזין לאותו צד אחרי כל תרגום, ובמצב תור-תור הוא עובר לצד השני אחרי כל תרגום (לחיצה על מיקרופון אחר מחליפה צד מיד, ו-עצור מכבה). כפתור "שיחה חכמה": המיקרופון פתוח ומקשיב לבד. כשמישהו מדבר, האודיו מוקלט, מתומלל ומזוהה השפה (עברית או כל שפה אחרת), מתורגם לצד השני ומושמע בקול טבעי, בלי ללחוץ. זה עובד דרך שירות Puter (הגדרות, חשבון חינמי) ולוקח כמה שניות לכל משפט. אם ההתחברות לא הושלמה, המיקרופונים לכל צד עדיין עובדים. הקלדה מזהה שפה אוטומטית. התרגום והזיהוי עוברים דרך שירותים חינמיים (MyMemory, ועל ידי הדפדפן או Apple/Google לדיבור), והטקסט נשלח אליהם. התרגום מכונה ולא תמיד מדויק.</p></div>';
 $('cvx').onclick=function(){stop();c.classList.remove('on')};
 $('cva').onchange=function(){S.a=this.value;sv2();lab()};$('cvb').onchange=function(){S.b=this.value;sv2();lab()};
 $('cvsw').onclick=function(){var t=S.a;S.a=S.b;S.b=t;$('cva').value=S.a;$('cvb').value=S.b;sv2();lab()};
-$('cvmauto').onclick=function(){smartStart()};$('cvma').onclick=function(){if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('a')};$('cvmb').onclick=function(){if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('b')};
-$('cvgo').onclick=function(){var t=$('cvin').value.trim();if(t){$('cvin').value='';auto(t)}};
-$('cvin').onkeydown=function(e){if(e.key=='Enter')$('cvgo').onclick()};
-[].forEach.call(document.querySelectorAll('.cvmd'),function(b){b.onclick=function(){S.mode=b.dataset.m;sv2();mdraw()}});$('cvstop').onclick=function(){stop();st('')};
+$('cvmauto').onclick=function(){smartStart()};$('cvma').onclick=function(){if(Date.now()-lpT<700)return;if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('a')};$('cvmb').onclick=function(){if(Date.now()-lpT<700)return;if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('b')};
+eqInit();lpInit();[].forEach.call(document.querySelectorAll('.cvmd'),function(b){b.onclick=function(){S.mode=b.dataset.m;sv2();mdraw()}});$('cvstop').onclick=function(){stop();st('')};
 $('cvclr').onclick=function(){S.log=[];draw()};
 lab();mdraw();draw();
 if(!SR)st('הדפדפן הזה לא תומך בזיהוי דיבור. אפשר להקליד, והתרגום יושמע. ב-iPhone נסו Safari רגיל (לא אפליקציה שמורה במסך הבית) ובדקו שהכתבה (Dictation) מופעלת בהגדרות.')}
+
+
+var lpT=0;
+function lpInit(){['a','b'].forEach(function(sd){var b=$(sd=='a'?'cvma':'cvmb'),tm=null,x0=0,y0=0;b.style.webkitTouchCallout='none';b.style.webkitUserSelect='none';b.style.userSelect='none';b.style.touchAction='manipulation';
+ function cl(){if(tm){clearTimeout(tm);tm=null}}
+ b.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY;cl();tm=setTimeout(function(){tm=null;lpT=Date.now();if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}pick(sd)},500)});
+ b.addEventListener('pointermove',function(e){if(tm&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10))cl()});
+ ['pointerup','pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,cl)});
+ b.addEventListener('contextmenu',function(e){e.preventDefault()});b.addEventListener('selectstart',function(e){e.preventDefault()});
+ b.addEventListener('touchstart',function(){},{passive:true})})}
+function pick(side){var p=$('cvpk');if(!p){p=document.createElement('div');p.className='view';p.id='cvpk';document.body.appendChild(p)}
+ p.innerHTML='<div class="top"><button class="back" id="cvpkx">חזרה</button><h2 style="flex:1" id="cvpkt"></h2></div><input class="s" id="cvpkq" placeholder="חיפוש שפה (בעברית או בשפה עצמה)"><div id="cvpkl"></div>';
+ $('cvpkt').textContent=side=='a'?'שפת הצד שלי':'שפת הצד השני';
+ function fill(q){q=(q||'').trim().toLowerCase();var h='';L.forEach(function(l){var he=(typeof LN!='undefined'&&LN[l[0]])||'';if(q&&(l[1].toLowerCase().indexOf(q)<0&&he.indexOf(q)<0&&l[0].toLowerCase().indexOf(q)<0))return;h+='<button class="excand" data-c="'+l[0]+'"'+(S[side]==l[0]?' style="border-color:var(--teal);background:#eef8f2"':'')+'>'+(he?esc(he)+' <span style="color:var(--ink2);font-size:13px">('+esc(l[1])+')</span>':esc(l[1]))+'</button>'});$('cvpkl').innerHTML=h||'<p class="exnote">לא נמצאה שפה.</p>';[].forEach.call($('cvpkl').querySelectorAll('button'),function(bt){bt.onclick=function(){if(Date.now()-lpT<800)return;S[side]=bt.dataset.c;$('cva').value=S.a;$('cvb').value=S.b;sv2();lab();p.classList.remove('on')}})}
+ fill('');$('cvpkq').oninput=function(){fill(this.value)};$('cvpkx').onclick=function(){p.classList.remove('on')};p.style.pointerEvents='none';setTimeout(function(){p.style.pointerEvents=''},800);p.classList.add('on');p.scrollTop=0}
+function eqInit(){if(!document.getElementById('cveqcss')){var s=document.createElement('style');s.id='cveqcss';s.textContent='#cveq{display:flex;align-items:center;justify-content:center;gap:4px;height:54px;margin:8px 0 4px;background:#eef2f0;border-radius:14px;padding:0 10px;direction:ltr}#cveq i{display:block;flex:1;max-width:9px;height:6px;border-radius:5px;background:#b9c9c1;transition:height .09s linear,background .15s}#cveq.hot i{background:#3f8f6f}';document.head.appendChild(s)}
+ var e=$('cveq');if(!e||e.firstChild)return;var h='';for(var i=0;i<27;i++)h+='<i></i>';e.innerHTML=h;eqLoop()}
+var eqT=0,eqS=0;
+function eqLoop(){var e=$('cveq');if(!e||!$('cv').classList.contains('on')){eqT=0;return}
+ var bars=e.children,n=bars.length,lv=0,hot=false;
+ if(S.smst&&S.active){var r=S.smst.pause?0:(S.smst.level||0);lv=Math.min(1,r*14);hot=lv>0.18&&!S.smst.pause}
+ else if(S.rec&&S.active!==false&&S.rec){lv=0.35;hot=true;lv*=0.6+0.4*Math.abs(Math.sin(Date.now()/160))}
+ eqS=eqS*0.5+lv*0.5;e.classList.toggle('hot',hot);
+ for(var i=0;i<n;i++){var p=1-Math.abs(i-(n-1)/2)/((n-1)/2)*0.65,j=0.6+0.4*Math.abs(Math.sin(Date.now()/130+i*1.7));bars[i].style.height=Math.max(6,Math.round(6+eqS*p*j*46))+'px'}
+ eqT=requestAnimationFrame(eqLoop)}
 function sv2(){try{localStorage.setItem('tr1conv',JSON.stringify({a:S.a,b:S.b,m:S.mode}))}catch(e){}}
 function mdraw(){[].forEach.call(document.querySelectorAll('.cvmd'),function(b){b.classList.toggle('on',b.dataset.m==S.mode)})}
 function lab(){$('cvla').textContent=' '+nm(S.a);$('cvlb').textContent=' '+nm(S.b)}
@@ -92,4 +115,4 @@ function draw(){var h='';if(!S.log.length)h='<p class="exnote" style="text-align
  for(var i=S.log.length-1;i>=0;i--){var m=S.log[i];h+='<div class="cvm '+(m.side=='a'?'ma':'mb')+'"><div class="cvx2"><div class="cvt" dir="auto">'+esc(m.dst)+'</div><div class="cvo">'+esc(nm(m.from))+': '+esc(m.src)+'</div></div><button class="cvp" data-i="'+i+'" aria-label="השמע">🔊</button></div>'}
  $('cvlog').innerHTML=h;[].forEach.call(document.querySelectorAll('.cvp'),function(b){b.onclick=function(){var m=S.log[+b.dataset.i];say(m.dst,m.to)}})}
 function sync(){S.dd=typeof DEST!='undefined'?DEST:'';if(typeof destRow=='function'&&destRow()&&foreign()){S.a='he';S.b=destLang();if($('cva')){$('cva').value=S.a;$('cvb').value=S.b;lab()}}}
-return{sync:sync,open:function(){if(typeof PT!='undefined')PT.load().catch(function(){});if(S.dd!==DEST){sync();S.dd=DEST}if(!$('cvx'))build();$('cv').classList.add('on')}}})();
+return{sync:sync,open:function(){setTimeout(function(){eqInit();if(!eqT)eqLoop()},50);if(typeof PT!='undefined')PT.load().catch(function(){});if(S.dd!==DEST){sync();S.dd=DEST}if(!$('cvx'))build();$('cv').classList.add('on');setTimeout(function(){eqInit();if(!eqT)eqLoop()},60)}}})();
