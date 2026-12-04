@@ -34,7 +34,7 @@ function mic(state,onUtt){
   var src=ctx.createMediaStreamSource(stream),sp=ctx.createScriptProcessor(4096,1,1),sr=ctx.sampleRate;
   var pre=[],buf=[],inSp=false,sil=0,voiced=0,floor=0.004;
   sp.onaudioprocess=function(e){var d=e.inputBuffer.getChannelData(0),c=new Float32Array(d),dur=c.length/sr;
-   if(state.pause){pre=[];buf=[];inSp=false;sil=0;voiced=0;return}
+   if(state.pause){state.level=0;pre=[];buf=[];inSp=false;sil=0;voiced=0;return}
    var s=0;for(var i=0;i<c.length;i++)s+=c[i]*c[i];var rms=Math.sqrt(s/c.length),th=Math.max(0.012,floor*3.5);state.level=rms;
    if(!inSp){floor=Math.min(0.04,floor*0.97+rms*0.03);pre.push(c);if(pre.length>3)pre.shift();if(rms>th){inSp=true;buf=pre.slice();pre=[];sil=0;voiced=dur;if(state.onstart)state.onstart()}}
    else{buf.push(c);if(rms>th){sil=0;voiced+=dur}else sil+=dur;
