@@ -11,16 +11,16 @@ function opts(sel){return L.map(function(x){return '<option value="'+x[0]+'"'+(x
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function build(){var c=$('cv');c.innerHTML='<div class="top"><button class="back" id="cvx">חזרה</button><h2 style="flex:1">🎙️ שיחה ותרגום</h2></div><div class="cvb">'+
 '<div class="cvr"><div class="cvc"><div class="exlab" style="margin:0 2px 4px">אני מדבר</div><select id="cva" class="cvs">'+opts(S.a)+'</select></div><button id="cvsw" class="cvsw" aria-label="החלף">⇄</button><div class="cvc"><div class="exlab" style="margin:0 2px 4px">הצד השני מדבר</div><select id="cvb" class="cvs">'+opts(S.b)+'</select></div></div>'+
-'<div class="cvr"><button id="cvma" class="cvmic">🎤<span id="cvla"></span></button><button id="cvmauto" class="cvmic" style="flex:1 1 100%;background:#5b6fd6;margin-top:0">🤖 זיהוי אוטומטי (ניסיוני)</button><button id="cvmb" class="cvmic o">🎤<span id="cvlb"></span></button></div>'+
+'<div class="cvr"><button id="cvma" class="cvmic">🎤<span id="cvla"></span></button><button id="cvmauto" class="cvmic" style="flex:1 1 100%;background:#5b6fd6;margin-top:0">🧠 שיחה חכמה: זיהוי שפה אוטומטי</button><button id="cvmb" class="cvmic o">🎤<span id="cvlb"></span></button></div>'+
 '<div class="cvr" style="margin:4px 0;align-items:center"><button class="exchip cvmd" data-m="auto" style="display:none">auto</button><button class="exchip cvmd" data-m="manual">לחיצה לכל משפט</button><button class="exchip cvmd" data-m="cont">רציף</button><button class="exchip cvmd" data-m="pp">תור-תור</button><button id="cvstop" class="exchip" style="display:none;margin-right:auto;background:#fbd9d9">⏹ עצור</button></div>'+
 '<div id="cvst" class="exnote" style="margin:2px 2px 4px"></div>'+
 '<div class="cvr" style="margin-top:6px"><input id="cvin" class="s" style="margin:0;flex:1" placeholder="או הקלידו כאן (זיהוי שפה אוטומטי)"><button id="cvgo" class="exbtn" style="flex:0 0 auto;padding:11px 16px">תרגם</button></div>'+
 '<div id="cvlog"></div><button class="exchip" id="cvclr" style="margin-top:8px">נקה שיחה</button>'+
-'<p class="exnote" style="margin-top:14px">איך זה עובד: לוחצים על המיקרופון של מי שמדבר. במצב רציף המיקרופון ממשיך להאזין לאותו צד אחרי כל תרגום, ובמצב תור-תור הוא עובר לצד השני אחרי כל תרגום (לחיצה על מיקרופון אחר מחליפה צד מיד, ו-עצור מכבה). כפתור "זיהוי אוטומטי (ניסיוני)": מקשיב לסירוגין בשתי השפות שנבחרו, ומנסה להבין מהטקסט שנקלט (סוג כתב, זיהוי שפה וביטחון) מי דיבר ובאיזו שפה. זה ניחוש מיטבי ולא מושלם: הדפדפן לא יודע לזהות שפה מהקול, ולכן לפעמים צריך לחזור על המשפט, ובשפות עם אותו כתב (למשל אנגלית וספרדית) הדיוק נמוך יותר. הקלדה מזהה שפה אוטומטית. התרגום והזיהוי עוברים דרך שירותים חינמיים (MyMemory, ועל ידי הדפדפן או Apple/Google לדיבור), והטקסט נשלח אליהם. התרגום מכונה ולא תמיד מדויק.</p></div>';
+'<p class="exnote" style="margin-top:14px">איך זה עובד: לוחצים על המיקרופון של מי שמדבר. במצב רציף המיקרופון ממשיך להאזין לאותו צד אחרי כל תרגום, ובמצב תור-תור הוא עובר לצד השני אחרי כל תרגום (לחיצה על מיקרופון אחר מחליפה צד מיד, ו-עצור מכבה). כפתור "שיחה חכמה": המיקרופון פתוח ומקשיב לבד. כשמישהו מדבר, האודיו מוקלט, מתומלל ומזוהה השפה (עברית או כל שפה אחרת), מתורגם לצד השני ומושמע בקול טבעי, בלי ללחוץ. זה עובד דרך שירות Puter (הגדרות, חשבון חינמי) ולוקח כמה שניות לכל משפט. אם ההתחברות לא הושלמה, המיקרופונים לכל צד עדיין עובדים. הקלדה מזהה שפה אוטומטית. התרגום והזיהוי עוברים דרך שירותים חינמיים (MyMemory, ועל ידי הדפדפן או Apple/Google לדיבור), והטקסט נשלח אליהם. התרגום מכונה ולא תמיד מדויק.</p></div>';
 $('cvx').onclick=function(){stop();c.classList.remove('on')};
 $('cva').onchange=function(){S.a=this.value;sv2();lab()};$('cvb').onchange=function(){S.b=this.value;sv2();lab()};
 $('cvsw').onclick=function(){var t=S.a;S.a=S.b;S.b=t;$('cva').value=S.a;$('cvb').value=S.b;sv2();lab()};
-$('cvmauto').onclick=function(){listenA(S.autoSide||'a',1)};$('cvma').onclick=function(){if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('a')};$('cvmb').onclick=function(){if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('b')};
+$('cvmauto').onclick=function(){smartStart()};$('cvma').onclick=function(){if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('a')};$('cvmb').onclick=function(){if(S.mode=='auto'){S.mode='cont';sv2();mdraw()}listen('b')};
 $('cvgo').onclick=function(){var t=$('cvin').value.trim();if(t){$('cvin').value='';auto(t)}};
 $('cvin').onkeydown=function(e){if(e.key=='Enter')$('cvgo').onclick()};
 [].forEach.call(document.querySelectorAll('.cvmd'),function(b){b.onclick=function(){S.mode=b.dataset.m;sv2();mdraw()}});$('cvstop').onclick=function(){stop();st('')};
@@ -31,7 +31,7 @@ function sv2(){try{localStorage.setItem('tr1conv',JSON.stringify({a:S.a,b:S.b,m:
 function mdraw(){[].forEach.call(document.querySelectorAll('.cvmd'),function(b){b.classList.toggle('on',b.dataset.m==S.mode)})}
 function lab(){$('cvla').textContent=' '+nm(S.a);$('cvlb').textContent=' '+nm(S.b)}
 function st(t){$('cvst').textContent=t}
-function stop(){S.active=false;var sb=$('cvstop');if(sb)sb.style.display='none';try{if(S.rec)S.rec.abort()}catch(e){}S.rec=null;if(window.speechSynthesis)speechSynthesis.cancel();[].forEach.call(document.querySelectorAll('.cvmic'),function(b){b.classList.remove('rec')})}
+function stop(){S.active=false;if(S.sm){try{S.sm.stop()}catch(e){}S.sm=null}S.smst=null;if(typeof PT!='undefined')PT.stopSpeak();var sb=$('cvstop');if(sb)sb.style.display='none';try{if(S.rec)S.rec.abort()}catch(e){}S.rec=null;if(window.speechSynthesis)speechSynthesis.cancel();[].forEach.call(document.querySelectorAll('.cvmic'),function(b){b.classList.remove('rec')})}
 function listen(side,auto){if(!SR){st('אין תמיכה בזיהוי דיבור בדפדפן הזה. אפשר להקליד.');return}
  if(!auto){if(S.rec){var was=S.recSide;var act=S.active;stop();if(was==side&&act){st('');return}}if(S.mode!='manual'){S.active=true}}else if(!S.active)return;
  if(S.rec){try{S.rec.abort()}catch(e){}}
@@ -45,6 +45,18 @@ function listen(side,auto){if(!SR){st('אין תמיכה בזיהוי דיבור
 
 function scr(t){if(/[\u0590-\u05FF]/.test(t))return 'he';if(/[\u0600-\u06FF]/.test(t))return 'ar';if(/[\u0400-\u04FF]/.test(t))return 'cyr';if(/[\u0E00-\u0E7F]/.test(t))return 'th';if(/[\u3040-\u30FF\u4E00-\u9FFF]/.test(t))return 'cjk';if(/[\uAC00-\uD7AF]/.test(t))return 'ko';if(/[\u0370-\u03FF]/.test(t))return 'el';if(/[A-Za-z\u00C0-\u024F]/.test(t))return 'lat';return ''}
 function lscr(l){var b=l.split('-')[0];return b=='he'?'he':(b=='ar'||b=='fa'||b=='ur')?'ar':(b=='ru'||b=='uk'||b=='bg'||b=='sr')?'cyr':b=='th'?'th':(b=='ja'||b=='zh')?'cjk':b=='ko'?'ko':b=='el'?'el':'lat'}
+
+function smartStart(){PT.unlock();stop();
+ PT.enable().then(function(){S.mode='smart';S.active=true;$('cvstop').style.display='inline-block';var stt={pause:false};S.smst=stt;st('פותח מיקרופון...');
+  return PT.mic(stt,function(blob){smartTurn(blob,stt)}).then(function(m){if(!S.active){m.stop();return}S.sm=m;stt.onstart=function(){st('שומע...')};st('מקשיב: דברו בכל שפה (עברית או אחרת), בלי ללחוץ')})}).catch(function(e){S.active=false;$('cvstop').style.display='none';var m=e&&e.message;if(m=='loading')st('השירות החכם נטען, לחצו שוב בעוד שנייה.');else if(m=='declined')st('בוטל.');else if(e&&e.name=='NotAllowedError')st('אין הרשאה למיקרופון. אשרו בהגדרות Safari.');else st('לא הצלחתי להפעיל את המצב החכם ('+(m||e&&e.name||'שגיאה')+'). אפשר להשתמש במיקרופונים לכל צד.')})}
+function smartTurn(blob,stt){stt.pause=true;st('מתמלל...');
+ PT.stt(blob).then(function(text){if(!S.active)return;if(!text||text.replace(/[\s.,!?\-]/g,'').length<2){stt.pause=false;st('מקשיב...');return}
+  st('מתרגם...');var partner=S.b&&S.b!='he'?S.b:'en';
+  return PT.interp(text,partner).then(function(j){if(!S.active)return;var lg=String(j.lang||'').toLowerCase(),isHe=lg=='he'||lg=='iw'||(!lg&&/[\u0590-\u05FF]/.test(text));
+   var from,to,side;if(isHe){from='he';to=partner;side='a'}else{from=normLang(lg)||partner;to='he';side='b';if(from!='he'){S.b=from;if($('cvb')){if(![].some.call($('cvb').options,function(o){return o.value==from})){var o=document.createElement('option');o.value=from;o.textContent=from;$('cvb').appendChild(o)}$('cvb').value=from}sv2();lab()}}
+   S.log.push({side:side,src:text,dst:j.translation,from:from,to:to});draw();st('משמיע...');
+   say(j.translation,to,function(){stt.pause=false;if(S.active)st('מקשיב: דברו בכל שפה')})})}).catch(function(e){stt.pause=false;if(S.active)st('לא הצלחתי לעבד את המשפט ('+((e&&e.message)||'שגיאה')+'). נסו שוב.')})}
+function normLang(l){if(!l)return '';if(l=='zh')return 'zh-CN';if(l=='nb'||l=='nn')return 'no';if(l=='tl')return 'fil';for(var i=0;i<L.length;i++)if(L[i][0].toLowerCase()==l)return L[i][0];return l}
 function listenA(side,first){if(!SR){st('אין תמיכה בזיהוי דיבור בדפדפן הזה. אפשר להקליד.');return}
  if(first){stop();S.mode='auto';S.active=true;S.tries=0;sv2();mdraw()}else if(!S.active||S.mode!='auto')return;
  if(S.rec){try{S.rec.abort()}catch(e){}}
@@ -74,9 +86,10 @@ function auto(text){st('מזהה שפה ומתרגם...');var heb=/[\u0590-\u05F
   if(!match||match==S.a){tr(text,'a',1);return}
   S.b=match;$('cvb').value=match;sv2();lab();add('b',text,x.t,match,S.a,1);st('זוהתה שפה: '+nm(match))}).catch(function(){tr(text,'a',1)})}
 function add(side,src,dst,from,to,typed){S.log.push({side:side,src:src,dst:dst,from:from,to:to});draw();st('');say(dst,to,function(){if(typed||!S.active||S.mode=='manual')return;if(S.mode=='auto'){S.autoSide=side;listenA(side=='a'?'b':'a');return}listen(S.mode=='pp'?(side=='a'?'b':'a'):side,true)})}
-function say(t,l,cb){var done=false;function fin(){if(done)return;done=true;if(cb)setTimeout(cb,150)}if(!window.speechSynthesis){fin();return}setTimeout(fin,Math.max(4000,t.length*110));try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=bcp(l);var vs=speechSynthesis.getVoices(),p=u.lang.split('-')[0];for(var i=0;i<vs.length;i++){if(vs[i].lang==u.lang||vs[i].lang.replace('_','-')==u.lang){u.voice=vs[i];break}}if(!u.voice)for(var j=0;j<vs.length;j++){if(vs[j].lang.split(/[-_]/)[0]==p){u.voice=vs[j];break}}u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}}
+function say(t,l,cb){if(typeof PT!='undefined'&&PT.ready()){PT.speak(t,l,cb,function(){say0(t,l,cb)});return}say0(t,l,cb)}
+function say0(t,l,cb){var done=false;function fin(){if(done)return;done=true;if(cb)setTimeout(cb,150)}if(!window.speechSynthesis){fin();return}setTimeout(fin,Math.max(4000,t.length*110));try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=bcp(l);var pv=PT.pick(u.lang);if(pv)u.voice=pv;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}}
 function draw(){var h='';if(!S.log.length)h='<p class="exnote" style="text-align:center;margin-top:16px">השיחה תופיע כאן.</p>';
  for(var i=S.log.length-1;i>=0;i--){var m=S.log[i];h+='<div class="cvm '+(m.side=='a'?'ma':'mb')+'"><div class="cvx2"><div class="cvt" dir="auto">'+esc(m.dst)+'</div><div class="cvo">'+esc(nm(m.from))+': '+esc(m.src)+'</div></div><button class="cvp" data-i="'+i+'" aria-label="השמע">🔊</button></div>'}
  $('cvlog').innerHTML=h;[].forEach.call(document.querySelectorAll('.cvp'),function(b){b.onclick=function(){var m=S.log[+b.dataset.i];say(m.dst,m.to)}})}
 function sync(){S.dd=typeof DEST!='undefined'?DEST:'';if(typeof destRow=='function'&&destRow()&&foreign()){S.a='he';S.b=destLang();if($('cva')){$('cva').value=S.a;$('cvb').value=S.b;lab()}}}
-return{sync:sync,open:function(){if(S.dd!==DEST){sync();S.dd=DEST}if(!$('cvx'))build();$('cv').classList.add('on')}}})();
+return{sync:sync,open:function(){if(typeof PT!='undefined')PT.load().catch(function(){});if(S.dd!==DEST){sync();S.dd=DEST}if(!$('cvx'))build();$('cv').classList.add('on')}}})();
