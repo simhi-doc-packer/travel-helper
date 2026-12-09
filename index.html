@@ -46,9 +46,11 @@ input.s{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--hair)
 <input class="s" id="q" placeholder="חיפוש משפט (בעברית)">
 <div class="grid" id="grid"></div>
 <button class="fav" id="cvopen" style="background:#d9822b">🎙️ שיחה</button>
-<button class="fav" id="favb">⭐ המשפטים ששמרתי</button></div>
+<button class="fav" id="favb">⭐ המשפטים ששמרתי</button>
+<button class="fav" id="insopen" style="background:#5a7fb8">🛡️ השוואת ביטוחי נסיעות</button></div>
 <div class="view" id="set"><div class="top"><button class="back" id="setx">חזרה</button><h2 style="flex:1">הגדרות</h2></div><div style="font-size:16px;font-weight:700;margin:6px 2px 8px">קול ההשמעה</div><div id="vlist"></div><div id="vstat" style="color:var(--ink2);font-size:13px;margin:6px 2px"></div><div style="font-size:16px;font-weight:700;margin:18px 2px 8px">עוצמת שמע</div><div style="display:flex;gap:8px"><button class="exchip vlv" data-v="1">רגיל</button><button class="exchip vlv" data-v="2">חזק</button><button class="exchip vlv" data-v="3.5">חזק מאוד</button><button class="exchip" id="vbeep">🔊 בדיקה</button></div><p style="font-size:13px;color:var(--ink2);margin:6px 2px">מגביר את ההקלטות ואת הקול של השיחה החכמה. קול הדיבור הרגיל של האייפון (כשאין הקלטה) אי אפשר להגביר מדף אינטרנט, שם צריך להעלות את עוצמת הצליל בכפתורי האייפון. ודאו שמתג השקט כבוי.</p><div style="font-size:16px;font-weight:700;margin:18px 2px 8px">קול ותרגום חכמים</div><button class="vopt" id="smartb"><span class="vi">🧠</span><span class="vn" id="smartt"></span></button><p id="smartn" style="font-size:13px;color:var(--ink2);margin:6px 2px">תרגום טבעי בכל שפה, שיחה עם זיהוי שפה אוטומטי וקול אנושי. עובד דרך שירות Puter (חשבון חינמי, התחברות חד פעמית). האודיו והטקסט נשלחים אליו ואל OpenAI. השימוש נספר במכסה החינמית שלך ב-Puter. בלי זה האפליקציה ממשיכה לעבוד כרגיל.</p><div style="font-size:16px;font-weight:700;margin:18px 2px 8px">גילוי באזור שלי</div><button class="vopt" id="exopen"><span class="vi">🧭</span><span class="vn">מה פתוח לידי עכשיו</span></button><p style="font-size:13px;color:var(--ink2);margin:14px 2px">הגדרות נוספות יתווספו כאן.</p></div>
 <div class="view" id="ex"></div>
+<div class="view" id="ins"></div>
 <div class="view" id="cv"></div>
 <div class="view" id="dst"><div class="top"><button class="back" id="dstx">חזרה</button><h2 style="flex:1">📍 לאן נוסעים?</h2></div><input class="s" id="dstq" placeholder="חיפוש מדינה"><div id="dstl"></div></div>
 <div class="view" id="view"><div class="top"><button class="back" id="back">חזרה</button><h2 id="vt" style="flex:1"></h2><button class="back" id="ord" style="display:none">↕ סידור</button></div><div id="list"></div></div>
@@ -476,6 +478,7 @@ $('dstx').onclick=function(){$('dst').classList.remove('on')};$('dstq').oninput=
 dstLabel();
 $('cvopen').onclick=function(){if(typeof CV!='undefined'){CV.open();return}var s=document.createElement('script');s.src='conv.js?v=8';s.onload=function(){CV.open()};document.body.appendChild(s)};
 $('exopen').onclick=function(){if(typeof EX!='undefined'){EX.open();return}var s=document.createElement('script');s.src='explore.js?v=2';s.onload=function(){EX.open()};document.body.appendChild(s)};
+$('insopen').onclick=function(){if(typeof INS!='undefined'){INS.open();return}var s=document.createElement('script');s.src='insure.js?v=1';s.onload=function(){INS.open()};document.body.appendChild(s)};
 $('setx').onclick=function(){$('set').classList.remove('on')};
 (function(){var s=document.createElement('script');s.src='voices.js?t='+Date.now();s.onload=s.onerror=function(){if(!VOICES.length)VOICES=[{id:'woman',n:'אישה',i:'👩',files:['au1.js','au2.js','au3.js','au4.js','au5.js','au6.js','au7.js','au8.js','au9.js','extra.js']}];if(!VOICES.some(function(v){return v.id==VID&&!v.soon&&v.files&&v.files.length}))VID=VOICES.filter(function(v){return !v.soon&&v.files&&v.files.length})[0].id;loadVoice(VID)};document.body.appendChild(s)})();
 home();
